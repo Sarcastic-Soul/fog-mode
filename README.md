@@ -17,8 +17,9 @@ Many long trips in India need a change of train. When the first train is late, y
 3. It shows the **chance you miss** the second train, in plain words, with the reasons ("losing time today", "lost 21 min on this stretch on its last 3 runs").
 4. If the risk goes up, it **alerts you** by email or as a **phone notification** (install it as a web app, no app store), and lists what you can do instead: **stay on the first train** when it reaches a later stop before your connection leaves, or **other trains** that still get you there, including ones from other stations in the same city (with time to get across town) and how much later each gets you in.
 5. **"What should I do?" in English and Hindi.** When the risk goes up, an LLM on Amazon Bedrock (Kimi K3) turns the numbers into 2–4 plain steps. It only words the advice: every train, time and chance comes from Fog Mode's own estimates, and the prompt forbids adding anything else. The model was picked in a bake-off of 8 Bedrock models on two recorded fog nights (`scripts/advice-bakeoff.mts`): it was the only one that never offered a train you can't reach and that wrote clean Hindi.
-6. **A fog map.** The first train's real track, where it is now, the junction, the second train's route on, and the fog that airports along the way are reporting (visibility in metres). The home page shows every train Fog Mode follows under tonight's fog, or a recorded fog night you can play through.
-7. **Replay mode** plays back real fog nights recorded from NTES at 6–30× speed, so anyone can see it work at any time of day.
+6. **A fog map.** The first train's real track, where it is now, the junction, the second train's route on, and the fog that airports along the way are reporting (visibility in metres). The home page shows every train Fog Mode follows under tonight's fog, or a recorded fog night you can play through. Switch between a colour map and satellite photos.
+7. **A 3D view, just for fun.** Ride behind the train in 3D: an Indian electric loco and LHB coaches in the train's livery, broad-gauge track under overhead wires, stations with platforms and yellow Hindi/English name boards, real terrain under satellite imagery, and the sky and fog set by the trip's time and the airport reports. Built with three.js on MapLibre; it only loads when you open it.
+8. **Replay mode** plays back real fog nights recorded from NTES at 6–30× speed, so anyone can see it work at any time of day.
 
 ## Does it work? An honest backtest
 
@@ -82,7 +83,7 @@ flowchart LR
 | **EventBridge Scheduler** | One schedule per watched trip, created at runtime. It deletes itself when the trip ends. A second schedule runs the recorder every 10 min |
 | **DynamoDB** | Trip records (with TTL) and a short cache of NTES responses (TTL), so we stay gentle with NTES |
 | **S3** | Every NTES response and airport fog report, saved for replay mode and the backtest. Private, 1-year expiry |
-| **Amazon Location Service** | Map tiles for the fog maps (Monochrome style). The browser key can only fetch tiles, only from this site |
+| **Amazon Location Service** | Map tiles: colour map with hill shading, and satellite imagery (also under the 3D view). The browser key can only fetch tiles, only from this site |
 | **SNS** | Email alerts. One topic, with each subscription filtered to its own trip id |
 | **Amazon Bedrock** | Kimi K3 through the India inference profile (requests stay in ap-south-1/ap-south-2) writes the "what should I do?" steps in English and Hindi. Called only when the risk goes up or clears, capped at 20 calls an hour |
 | **SSM Parameter Store** | The Web Push signing key, as an Amplify secret (SecureString) |
@@ -117,7 +118,7 @@ All the code was written from Dec 17, 2026 onwards (see the git history). Before
 
 - Train data comes from **NTES** (enquiry.indianrail.gov.in), the public Indian Railways running-status service, through the same endpoint its Android app uses. The request format is ported from [x64vbhv/ntes-client](https://github.com/x64vbhv/ntes-client) (MIT). This is not an official API. Fog Mode keeps its calls low (caching, one call at a time), and replay mode works without NTES at all.
 - Fog: airport weather reports (METAR) from [aviationweather.gov](https://aviationweather.gov/data/api/) (NOAA). A weather model was no use for fog: at 04:30 on 18 Dec, Open-Meteo said 5.4 km visibility at Lucknow airport while the airport itself reported 50 m.
-- Station coordinates: [datameet/railways](https://github.com/datameet/railways) (CC0). Map tiles: Amazon Location Service.
+- Station coordinates: [datameet/railways](https://github.com/datameet/railways) (CC0). Map tiles and satellite imagery: Amazon Location Service. 3D terrain: [Terrain Tiles on AWS Open Data](https://registry.opendata.aws/terrain-tiles/) (Mapzen, see its attribution). 3D models are our own, built in code with [three.js](https://threejs.org/).
 - Fonts: Instrument Serif, Geist and Geist Mono (Google Fonts, OFL). Icons: Phosphor.
 - Estimates, not promises. Always check the station announcements.
 

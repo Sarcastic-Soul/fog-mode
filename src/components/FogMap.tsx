@@ -230,15 +230,19 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName, clockN
     } else if (g.target >= 0 && geo.lastKm > g.target) {
       g.speed = Math.min((geo.lastKm - g.target) / Math.max(now - g.at, 1), 0.001); // km per ms
     }
-    if (g.shown < 0 || geo.lastKm < g.shown - 5) g.shown = geo.lastKm;
-    g.target = geo.lastKm;
-    g.at = now;
+    if (g.shown < 0 || geo.lastKm < g.shown - 15) g.shown = geo.lastKm; // first draw, or way off: jump
+    // Restart the glide only when the reported position moves; a check with the same
+    // position must not pull the train back.
+    if (geo.lastKm !== g.target) {
+      g.target = geo.lastKm;
+      g.at = now;
+    }
     let raf = 0;
     let lastLines = 0;
     let prev = now;
     const step = (t: number) => {
       const ahead = Math.min(g.speed * (t - g.at), g.speed * g.span * 0.9);
-      const want = Math.min(g.target + ahead, geo.jKm);
+      const want = Math.min(Math.max(g.target + ahead, g.shown), geo.jKm); // never backwards
       g.shown += (want - g.shown) * Math.min(1, (t - prev) / 700);
       prev = t;
       const pos = posAt(geo.pathA, g.shown);

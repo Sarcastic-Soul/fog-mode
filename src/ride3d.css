@@ -1,0 +1,63 @@
+/* 3D view overlay. Loaded only with the Ride3D chunk. */
+.ride3d { position: fixed; inset: 0; z-index: 1000; background: #101412; color: var(--ink); overflow: hidden; touch-action: none; }
+.ride3d-map { position: absolute; inset: 0; cursor: grab; }
+.ride3d-map:active { cursor: grabbing; }
+.ride3d .maplibregl-ctrl-attrib { background: rgba(228, 231, 227, 0.78); font: 400 10.5px var(--sans); }
+.ride3d .maplibregl-ctrl-bottom-right { bottom: 0; right: 0; }
+
+.r3-top { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+.r3-top > * { pointer-events: auto; }
+.r3-card { background: rgba(228, 231, 227, 0.93); border: 1px solid rgba(28, 33, 30, 0.18); border-radius: 8px; padding: 14px 16px 12px; max-width: 340px; backdrop-filter: blur(6px); }
+.r3-kicker { font: 500 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--lamp-text); }
+.r3-train { font: 400 26px/1.08 var(--serif); margin-top: 8px; }
+.r3-train .mono { font-size: 14px; color: var(--ink-2); margin-left: 4px; letter-spacing: 0; }
+.r3-facts { margin-top: 10px; display: grid; gap: 4px; font-size: 13.5px; }
+.r3-facts > div { display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: baseline; }
+.r3-facts dt { color: var(--ink-2); font: 400 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.r3-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.r3-facts dd.mono { font-size: 13px; }
+.r3-small { color: var(--ink-2); font-size: 12.5px; }
+
+.r3-close { width: 44px; height: 44px; border-radius: 8px; border: 1px solid rgba(28, 33, 30, 0.25); background: var(--ink); color: var(--fog); display: grid; place-items: center; cursor: pointer; font-size: 18px; flex: none; transition: background-color .2s var(--ease); }
+.r3-close:hover { background: #333a35; }
+
+.r3-bottom { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; width: max-content; max-width: calc(100vw - 24px); }
+.r3-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.r3-seg { display: inline-flex; align-items: stretch; background: rgba(228, 231, 227, 0.93); border: 1px solid rgba(28, 33, 30, 0.18); border-radius: 8px; padding: 3px; gap: 2px; backdrop-filter: blur(6px); }
+.r3-seg button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font: 500 14px var(--sans); color: var(--ink); transition: background-color .2s var(--ease); white-space: nowrap; }
+.r3-seg button svg { font-size: 17px; flex: none; }
+.r3-seg button:hover { background: rgba(28, 33, 30, 0.08); }
+.r3-seg button[aria-pressed="true"] { background: var(--ink); color: var(--fog); }
+.r3-seg button[aria-pressed="true"] svg { color: var(--lamp-soft); }
+.r3-seg.small button { min-height: 34px; padding: 0 10px; font-size: 13px; gap: 5px; }
+.r3-seg.small button svg { font-size: 15px; }
+.r3-seg-label { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px 0 6px; font: 400 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); }
+.r3-short, .r3-show-sm { display: none; }
+.r3-hint { font: 400 11.5px var(--mono); color: rgba(228, 231, 227, 0.85); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+
+.r3-veil { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; background: #1c211e; color: var(--fog); text-align: center; padding: 24px; }
+.r3-veil p { font-size: 14px; max-width: 40ch; }
+.r3-veil.error p { font: 400 22px/1.3 var(--serif); }
+.r3-btn { min-height: 44px; padding: 10px 18px; border-radius: 6px; border: 1px solid var(--fog); background: transparent; color: var(--fog); cursor: pointer; font: 500 14.5px var(--sans); }
+.r3-btn:hover { background: rgba(228, 231, 227, 0.12); }
+
+@media (max-width: 640px) {
+  .r3-top { top: 10px; left: 10px; right: 10px; }
+  .r3-card { padding: 10px 12px; max-width: none; flex: 1; }
+  .r3-train { font-size: 21px; margin-top: 6px; }
+  .r3-facts { font-size: 12.5px; }
+  .r3-facts > div { grid-template-columns: 70px 1fr; }
+  .r3-bottom { bottom: 30px; gap: 6px; }
+  .r3-row { gap: 6px; flex-wrap: nowrap; }
+  .r3-seg button { padding: 0 9px; font-size: 13px; gap: 5px; min-height: 38px; }
+  .r3-seg.small button { padding: 0 8px; }
+  .r3-seg-label { padding: 0 2px 0 4px; }
+  .r3-hide-sm, .r3-long { display: none; }
+  .r3-short { display: inline; }
+  .r3-show-sm { display: inline-block; }
+  .r3-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r3-seg button, .r3-close { transition: none; }
+}

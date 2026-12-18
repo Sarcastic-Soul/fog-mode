@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, BellSimpleRinging, Check, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, BellSimpleRinging, Check, Cube, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
 import { enablePush, pushOnFor, pushState, type PushState } from "../lib/push";
 import {
   getTrip,
@@ -23,6 +23,8 @@ import EstimateChart, { type TrackPoint } from "./EstimateChart";
 // The map pulls in MapLibre (big), so it loads only on the trip page, after the rest.
 const FogMap = lazy(() => import("./FogMap"));
 const hasMapKey = Boolean(import.meta.env.VITE_MAP_KEY);
+// The 3D view (three.js) loads only when someone opens it.
+const Ride3D = lazy(() => import("./Ride3D"));
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -60,6 +62,7 @@ function TripView({ id }: { id: string }) {
   const loaded = useRef(false);
   const tick = useTick(1000);
   const reduce = useReducedMotion();
+  const [ride, setRide] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -222,7 +225,35 @@ function TripView({ id }: { id: string }) {
 
       {tl && hasMapKey && (
         <Suspense fallback={<div className="fogmap" aria-hidden />}>
-          <FogMap tl={tl} fog={fog} p={p} junction={trip.junction} A={A} B={B} J={J} destName={nice(trip.destinationName) || null} />
+          <FogMap tl={tl} fog={fog} p={p} junction={trip.junction} A={A} B={B} J={J} destName={nice(trip.destinationName) || null}
+            clockNow={trip.clockNow ?? null}
+            simSpeed={trip.mode === "replay" ? trip.replaySpeed ?? 1 : 1}
+          />
+        </Suspense>
+      )}
+      {tl && hasMapKey && (
+        <p style={{ marginTop: 14, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <button className="btn" onClick={() => setRide(true)}>
+            <Cube weight="bold" aria-hidden /> 3D view
+          </button>
+          <span className="muted" style={{ fontSize: 14 }}>Ride along with the {A} on satellite imagery, with the trip's time and fog. Just for fun.</span>
+        </p>
+      )}
+      {ride && tl && (
+        <Suspense fallback={null}>
+          <Ride3D
+            tl={tl}
+            p={p}
+            fog={fog}
+            junction={trip.junction}
+            J={J}
+            trainNo={trip.trainA}
+            trainName={trip.trainAName ?? ""}
+            now={now}
+            fixAt={trip.clockNow ?? trip.lastChecked ?? null}
+            speed={replay && watching ? (trip.replaySpeed ?? 1) : 1}
+            onClose={() => setRide(false)}
+          />
         </Suspense>
       )}
 
