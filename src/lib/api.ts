@@ -6,11 +6,18 @@ export type Trip = Schema["Trip"]["type"];
 
 const TRIP_FIELDS = `id trainA trainB trainAName trainBName junction junctionName destination destinationName
   junctionDate startDateA startDateB mode replayFrom replaySpeed transferMin replayStartedAt status risk
-  missChance prediction alternatives timeline lastChecked clockNow alerts message track fog actualArrival
+  missChance prediction alternatives timeline lastChecked clockNow alerts message track fog advice actualArrival
   createdAt updatedAt`;
 
 // Shapes written by the fog-engine Lambda (see amplify/lib/predict.ts, trip.ts, handler.ts).
 export type Risk = "low" | "medium" | "high" | "missed" | "made";
+
+export interface Advice {
+  en: { headline: string; steps: string[] };
+  hi: { headline: string; steps: string[] };
+  model: string;
+  at: number;
+}
 
 export interface StayOn {
   kind: "destination" | "catch-b";

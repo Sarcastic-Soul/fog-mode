@@ -6,6 +6,7 @@ import {
   getTrip,
   stopTrip,
   watchTripUpdates,
+  type Advice,
   type AlertLog,
   type Alternative,
   type FogReport,
@@ -103,6 +104,7 @@ function TripView({ id }: { id: string }) {
   const alerts = useMemo(() => json<AlertLog[]>(trip?.alerts) ?? [], [trip?.alerts]);
   const track = useMemo(() => json<TrackPoint[]>(trip?.track) ?? [], [trip?.track]);
   const fog = useMemo(() => json<FogReport>(trip?.fog), [trip?.fog]);
+  const advice = useMemo(() => json<Advice>(trip?.advice), [trip?.advice]);
 
   if (error)
     return (
@@ -216,6 +218,8 @@ function TripView({ id }: { id: string }) {
         <p className={`notice${trip.message.startsWith("Could not") ? " error" : ""}`}>{trip.message}</p>
       )}
 
+      {advice && <AdviceBox a={advice} />}
+
       {tl && hasMapKey && (
         <Suspense fallback={<div className="fogmap" aria-hidden />}>
           <FogMap tl={tl} fog={fog} p={p} junction={trip.junction} A={A} B={B} J={J} destName={nice(trip.destinationName) || null} />
@@ -278,6 +282,32 @@ function TripView({ id }: { id: string }) {
         </div>
       </section>
     </Shell>
+  );
+}
+
+/** What to do now, in English or Hindi. Written by Claude on Amazon Bedrock from the numbers on this page. */
+function AdviceBox({ a }: { a: Advice }) {
+  const [lang, setLang] = useState<"en" | "hi">(() => (navigator.language?.startsWith("hi") ? "hi" : "en"));
+  const t = a[lang];
+  return (
+    <section className="advice" aria-labelledby="advice-h" lang={lang}>
+      <div className="advice-top">
+        <h2 id="advice-h" className="h2-small">{lang === "hi" ? "अब क्या करें?" : "What should I do?"}</h2>
+        <div className="seg" role="group" aria-label="Language">
+          <button className={lang === "en" ? "on" : ""} aria-pressed={lang === "en"} onClick={() => setLang("en")} lang="en">English</button>
+          <button className={lang === "hi" ? "on" : ""} aria-pressed={lang === "hi"} onClick={() => setLang("hi")} lang="hi">हिंदी</button>
+        </div>
+      </div>
+      <p className="advice-head">{t.headline}</p>
+      <ol>
+        {t.steps.map((s, i) => (
+          <li key={i}>{s}</li>
+        ))}
+      </ol>
+      <p className="muted small" lang="en">
+        Written by Claude on Amazon Bedrock from the estimates on this page, at {clock(a.at)}. Check the station display before you act.
+      </p>
+    </section>
   );
 }
 

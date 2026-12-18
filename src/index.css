@@ -331,3 +331,13 @@ h2 em { font-style: italic; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* "What should I do?" advice */
+.advice { margin: 8px 0 28px; padding: 18px 0 6px; border-top: 1px solid var(--ink); max-width: 720px; }
+.advice-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.advice-top .h2-small { margin: 0; }
+.advice-head { font: 400 26px/1.25 var(--serif); margin: 12px 0 8px; }
+.advice ol { margin: 0 0 12px; padding-left: 1.3em; display: grid; gap: 8px; font-size: 16px; line-height: 1.5; }
+.advice ol li::marker { font: 500 14px var(--mono); color: var(--lamp-text); }
+:lang(hi) { font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", var(--sans); }
+.advice[lang="hi"] .advice-head { font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", "Nirmala UI", serif; font-size: 24px; }

@@ -15,9 +15,10 @@ Many long trips in India need a change of train. When the first train is late, y
 1. You enter your two trains and the station where you change. The station and destination lists fill in from the timetables.
 2. Fog Mode follows the first train live and estimates when it will **really** reach the junction, as a time range.
 3. It shows the **chance you miss** the second train, in plain words, with the reasons ("losing time today", "lost 21 min on this stretch on its last 3 runs").
-4. If the risk goes up, it **emails you**, and lists **other trains** from the junction that still get you to your destination.
-5. **A 3D fog map.** The first train's real track, where it is now, the junction, the second train's route on, and the fog that airports along the way are reporting (visibility in metres). The home page shows every train Fog Mode follows under tonight's fog, or a recorded fog night you can play through.
-6. **Replay mode** plays back real fog nights recorded from NTES at 6–30× speed, so anyone can see it work at any time of day.
+4. If the risk goes up, it **alerts you** by email or as a **phone notification** (install it as a web app, no app store), and lists what you can do instead: **stay on the first train** when it reaches a later stop before your connection leaves, or **other trains** that still get you there, including ones from other stations in the same city (with time to get across town) and how much later each gets you in.
+5. **"What should I do?" in English and Hindi.** When the risk goes up, Claude on Amazon Bedrock turns the numbers into 2–4 plain steps. It only words the advice: every train, time and chance comes from Fog Mode's own estimates, and the prompt forbids adding anything else.
+6. **A 3D fog map.** The first train's real track, where it is now, the junction, the second train's route on, and the fog that airports along the way are reporting (visibility in metres). The home page shows every train Fog Mode follows under tonight's fog, or a recorded fog night you can play through.
+7. **Replay mode** plays back real fog nights recorded from NTES at 6–30× speed, so anyone can see it work at any time of day.
 
 ## Does it work? An honest backtest
 
@@ -67,6 +68,8 @@ flowchart LR
   L <--> C[(DynamoDB: NTES cache, TTL)]
   L -->|every response recorded| R[(S3: recordings, 1-year expiry)]
   L -->|alert emails, filtered per trip| N[SNS]
+  L -->|"what should I do?", EN + HI| B[Amazon Bedrock: Claude]
+  L -->|Web Push, signed with a key in SSM| P[Phone / browser notifications]
   L -->|HTTPS| X[NTES, Indian Railways]
   L -->|HTTPS, every 10 min| W[Airport fog reports, METAR]
 ```
@@ -81,6 +84,8 @@ flowchart LR
 | **S3** | Every NTES response and airport fog report, saved for replay mode and the backtest. Private, 1-year expiry |
 | **Amazon Location Service** | Map tiles for the 3D fog maps (Monochrome style). The browser key can only fetch tiles, only from this site |
 | **SNS** | Email alerts. One topic, with each subscription filtered to its own trip id |
+| **Amazon Bedrock** | Claude Opus 5.5 (bedrock-mantle endpoint) writes the "what should I do?" steps in English and Hindi. Called only when the risk goes up, capped at 60 calls an hour |
+| **SSM Parameter Store** | The Web Push signing key, as an Amplify secret (SecureString) |
 | **IAM, CloudWatch Logs, CloudFormation** | Least-privilege roles (PassRole limited to the Scheduler role), 1-month log retention, everything deployed as one stack |
 
 Nothing runs when nobody is watching, apart from the small recorder. Cost so far is a few cents.

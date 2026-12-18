@@ -62,6 +62,14 @@ fn.addToRolePolicy(
 );
 // Counting active trips (a cap against abuse of the public API). ListSchedules can't be scoped.
 fn.addToRolePolicy(new iam.PolicyStatement({ actions: ["scheduler:ListSchedules"], resources: ["*"] }));
+// "What should I do?" advice: Claude on Amazon Bedrock (bedrock-mantle endpoint), one model only.
+fn.addToRolePolicy(
+  new iam.PolicyStatement({
+    actions: ["bedrock-mantle:CreateInference"],
+    resources: ["*"],
+    conditions: { StringEquals: { "aws:RequestedRegion": stack.region } },
+  }),
+);
 fn.addToRolePolicy(
   new iam.PolicyStatement({
     actions: ["iam:PassRole"],

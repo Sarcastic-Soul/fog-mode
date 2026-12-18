@@ -37,6 +37,7 @@ const schema = a
         track: a.json(),
         // Airport fog reports at the trip's time, and fog on the route ahead (see amplify/lib/fog.ts).
         fog: a.json(),
+        advice: a.json(), // "What should I do?" in English and Hindi (Claude on Bedrock)
         // Actual arrival of train A at the junction, once known (epoch ms).
         actualArrival: a.float(),
         ttl: a.integer(), // epoch seconds; DynamoDB deletes the trip after this

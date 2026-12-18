@@ -13,6 +13,7 @@ import { env } from "$amplify/env/fog-engine";
 import type { Schema } from "../../data/resource";
 import { cached, countHit, getBetween, getBoard, getFog, getHistory, getPushSubs, getRun, getSchedule, getTrainInfo, putPushSubs, recordedRunIds, recordedRunNear, type Clock } from "../../lib/source";
 import { parseSubscription, sendPush, type PushSub } from "../../lib/push";
+import { writeAdvice, type Advice } from "../../lib/advice";
 import { fogAhead, stationPos } from "../../lib/fog";
 import { predict, type Prediction, type Risk } from "../../lib/predict";
 import { findAlternatives, stayOnOptions, planTrip, type StayOn } from "../../lib/trip";
@@ -423,7 +424,16 @@ async function checkTrip(tripId: string, note: string | null = null) {
     const lastAlert = alerts[alerts.length - 1];
     const escalated = RISK_ORDER[p.risk] >= 1 && RISK_ORDER[p.risk] > maxAlerted;
     const cleared = maxAlerted >= 1 && RISK_ORDER[p.risk] === 0 && lastAlert && RISK_ORDER[lastAlert.risk] >= 1;
+    let advice: Advice | null = parseJson(trip.advice) ?? null;
     if (escalated || cleared) {
+      // A plain "what should I do?" from Claude on Bedrock. Capped per hour across all trips;
+      // if it fails or is capped, the page simply shows no advice box.
+      if ((await countHit("advice", 3600)) <= 60) {
+        advice = await writeAdvice(adviceFacts(trip, p, alternatives, stayOn, fog, now)).catch((e) => {
+          console.error("advice failed", (e as Error).message);
+          return advice;
+        });
+      }
       const text = alertText(trip, p, alternatives, stayOn);
       alerts.push({ at: now, risk: p.risk, text });
       // A failed email or push must not stop the page from updating.
@@ -459,6 +469,7 @@ async function checkTrip(tripId: string, note: string | null = null) {
       clockNow: now,
       track: JSON.stringify(track),
       fog: fog ? JSON.stringify(fog) : trip.fog ?? null,
+      advice: advice ? JSON.stringify(advice) : null,
       actualArrival: p.a.arrived ? p.a.predEta : trip.actualArrival ?? null,
       status: done ? "done" : "watching",
       message: done ? doneMessage(p) : note,
@@ -555,6 +566,60 @@ function alertText(trip: Trip, p: Prediction, alts: ReturnType<typeof findAltern
       );
   }
   return lines.join("\n");
+}
+
+/** Everything the advice writer may use, already worked out, with readable times. */
+function adviceFacts(
+  trip: Trip,
+  p: Prediction,
+  alts: ReturnType<typeof findAlternatives> | null,
+  stayOn: StayOn[],
+  fog: Awaited<ReturnType<typeof fogReport>> | null,
+  now: number,
+) {
+  const worst = fog?.aheadA?.worst;
+  return {
+    now: fmtClock(now),
+    risk: riskLabel(p.risk),
+    missChancePct: Math.round(p.missChance * 100),
+    firstTrain: {
+      no: trip.trainA,
+      name: nice(trip.trainAName),
+      scheduledAtJunction: fmtClock(p.a.schArr),
+      expectedAtJunction: fmtClock(p.a.predEta),
+      range: `${fmtClock(p.a.predLow)}–${fmtClock(p.a.predHigh)}`,
+      railwayEstimate: p.a.ntesEta != null ? fmtClock(p.a.ntesEta) : null,
+      delayNowMin: p.a.delayNow,
+      arrived: p.a.arrived,
+    },
+    connection: {
+      no: trip.trainB,
+      name: nice(trip.trainBName),
+      junction: nice(trip.junctionName) || trip.junction,
+      leaves: fmtClock(p.b.expDep),
+      minutesToSpareAfterChanging: p.slackMin,
+      changeTimeAllowedMin: p.transferMin,
+      platform: p.b.platform,
+    },
+    destination: trip.destination ?? null,
+    reasons: p.reasons,
+    worstFogAhead: worst ? `${worst.place}: ${worst.visM} m visibility` : null,
+    stayOnFirstTrain: stayOn.map((o) =>
+      o.kind === "catch-b"
+        ? { option: "stay on and board the connection further on", at: nice(o.name), firstTrainArrives: fmtClock(o.aArr), connectionLeaves: fmtClock(o.bDep!), minutesToSpare: o.slackMin }
+        : { option: "first train itself goes to the destination", at: nice(o.name), arrives: fmtClock(o.aArr) },
+    ),
+    alternatives: (alts ?? []).slice(0, 3).map((a) => ({
+      no: a.trainNo,
+      name: nice(a.trainName),
+      from: nice(a.fromName) || a.fromStation,
+      crossTownMin: a.crossMin || null,
+      leaves: fmtClock(a.expDep),
+      arrives: fmtClock(a.arrDest),
+      laterThanPlannedMin: (a as { vsPlanMin?: number | null }).vsPlanMin ?? null,
+      timetableOnly: !a.live,
+    })),
+  };
 }
 
 async function sendAlert(trip: Trip, p: Prediction, text: string) {
