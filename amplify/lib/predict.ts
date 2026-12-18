@@ -17,6 +17,7 @@ export interface PredictInput {
   junction: string;
   history?: Run[]; // finished past runs of train A
   transferMin?: number; // override; otherwise 5 (same platform) or 15
+  now?: number; // the current time (replay time in replays); estimates are never earlier than this
 }
 
 export interface Prediction {
@@ -170,10 +171,15 @@ export function predict(input: PredictInput): Prediction {
       reasons.push(`NTES expects only ${ntesDelayJ} min late at ${aJ.name}; that assumes it catches up.`);
   }
 
-  const predEta = aJ.schArr + predDelay * MIN;
+  const now = input.now;
+  // A train that hasn't arrived can't arrive in the past: NTES data lags, so never predict before "now".
+  let predEta = aJ.schArr + predDelay * MIN;
+  if (!aJ.arrived && now != null && predEta < now) predEta = now;
 
   // ---- Train B at the junction ----
-  const bExpDep = bJ.dep ?? bSchDep;
+  // Same for B: if it hasn't left yet, it leaves no earlier than now.
+  let bExpDep = bJ.dep ?? bSchDep;
+  if (!bJ.departed && now != null && bExpDep < now) bExpDep = now;
   const bStarted = runB.state === "running" || runB.state === "arrived";
   const sigmaB = bJ.departed ? 0 : bStarted ? 6 : 4;
   const bDelay = Math.round((bExpDep - bSchDep) / MIN);
@@ -188,7 +194,12 @@ export function predict(input: PredictInput): Prediction {
 
   let risk: Risk;
   let missChance: number;
-  if (bJ.departed && aJ.arrived) {
+  const cancelled = runA.state === "cancelled" ? runA : runB.state === "cancelled" ? runB : null;
+  if (cancelled) {
+    missChance = 1;
+    risk = "missed";
+    reasons.unshift(`NTES says ${cancelled.trainName} is cancelled today.`);
+  } else if (bJ.departed && aJ.arrived) {
     // Both happened: decide from actual times.
     missChance = (bJ.dep ?? bExpDep) - (aJ.arr ?? predEta) < transferMin * MIN ? 1 : 0;
     risk = missChance ? "missed" : "made";
@@ -216,7 +227,7 @@ export function predict(input: PredictInput): Prediction {
       schArr: aJ.schArr,
       ntesEta: aJ.arr,
       predEta,
-      predLow: predEta - Math.round(sigmaA) * MIN,
+      predLow: Math.max(predEta - Math.round(sigmaA) * MIN, aJ.arrived || now == null ? -Infinity : now),
       predHigh: predEta + Math.round(sigmaA) * MIN,
       arrived: aJ.arrived,
       platform: aJ.platform,

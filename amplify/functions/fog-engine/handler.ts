@@ -7,11 +7,11 @@ import type { Context } from "aws-lambda";
 import { Amplify } from "aws-amplify";
 import { generateClient } from "aws-amplify/data";
 import { getAmplifyDataClientConfig } from "@aws-amplify/backend/function/runtime";
-import { CreateScheduleCommand, DeleteScheduleCommand, SchedulerClient } from "@aws-sdk/client-scheduler";
+import { CreateScheduleCommand, DeleteScheduleCommand, ListSchedulesCommand, SchedulerClient } from "@aws-sdk/client-scheduler";
 import { PublishCommand, SNSClient, SubscribeCommand } from "@aws-sdk/client-sns";
 import { env } from "$amplify/env/fog-engine";
 import type { Schema } from "../../data/resource";
-import { getBetween, getBoard, getHistory, getRun, getSchedule, getTrainInfo, type Clock } from "../../lib/source";
+import { countHit, getBetween, getBoard, getHistory, getRun, getSchedule, getTrainInfo, type Clock } from "../../lib/source";
 import { predict, type Prediction, type Risk } from "../../lib/predict";
 import { findAlternatives, planTrip } from "../../lib/trip";
 import { MIN, fmtClock, fmtDuration, formatNtesDate, parseNtesDate } from "../../lib/time";
@@ -27,6 +27,28 @@ const sns = new SNSClient({});
 type Trip = Schema["Trip"]["type"];
 
 const RISK_ORDER: Record<string, number> = { low: 0, made: 0, medium: 1, high: 2, missed: 3 };
+
+// Guards for the public API (anyone with the site can call it).
+const MAX_ACTIVE_TRIPS = 25; // schedules running at once
+const MAX_NEW_TRIPS_PER_MIN = 10;
+const MAX_LOOKUPS_PER_MIN = 60;
+const TRIP_TTL_DAYS = 21;
+const TRAIN_RE = /^\d{5}$/;
+const STATION_RE = /^[A-Z]{1,5}$/;
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[A-Za-z]{2,}$/;
+
+class UserError extends Error {}
+
+async function activeTrips(): Promise<number> {
+  let n = 0;
+  let token: string | undefined;
+  do {
+    const r = await scheduler.send(new ListSchedulesCommand({ NamePrefix: "fog-", NextToken: token, MaxResults: 100 }));
+    n += r.Schedules?.length ?? 0;
+    token = r.NextToken;
+  } while (token && n <= MAX_ACTIVE_TRIPS);
+  return n;
+}
 
 // ---------------- entry point ----------------
 
@@ -56,7 +78,8 @@ async function resolve(field: string, args: any, context: Context) {
 // ---------------- resolvers ----------------
 
 async function lookupTrain(trainNo: string) {
-  if (!/^\d{5}$/.test(trainNo)) throw new Error("Train number should be 5 digits");
+  if (!TRAIN_RE.test(trainNo)) throw new UserError("Train number should be 5 digits");
+  if ((await countHit("lookup", 60)) > MAX_LOOKUPS_PER_MIN) throw new UserError("Too many lookups right now. Try again in a minute.");
   const s = await getSchedule(trainNo);
   if (!s.stops.length) throw new Error(`No timetable found for ${trainNo}`);
   return s;
@@ -70,7 +93,7 @@ async function watchTrip(args: any, context: Context) {
 
   if (args.replay) {
     const sc = SCENARIOS.find((x) => x.id === args.replay);
-    if (!sc) throw new Error("Unknown replay");
+    if (!sc) throw new UserError("Unknown replay");
     ({ trainA, trainB, junction, junctionDate } = sc);
     destination = sc.destination ?? "";
     mode = "replay";
@@ -78,10 +101,39 @@ async function watchTrip(args: any, context: Context) {
     replaySpeed = sc.speed;
   }
 
+  // Validate before doing anything that costs money or calls NTES.
+  trainA = String(trainA ?? "").trim();
+  trainB = String(trainB ?? "").trim();
+  junction = String(junction ?? "").trim().toUpperCase();
+  destination = String(destination ?? "").trim().toUpperCase();
+  junctionDate = String(junctionDate ?? "").trim();
+  if (!TRAIN_RE.test(trainA) || !TRAIN_RE.test(trainB)) throw new UserError("Train numbers should be 5 digits");
+  if (trainA === trainB) throw new UserError("Pick two different trains");
+  if (!STATION_RE.test(junction) || (destination && !STATION_RE.test(destination))) throw new UserError("Unknown station code");
+  const jDay = Date.parse(`${junctionDate}T00:00:00+05:30`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(junctionDate) || Number.isNaN(jDay)) throw new UserError("Date should look like 2026-12-18");
+  if (mode === "live" && (jDay < Date.now() - 3 * 1440 * MIN || jDay > Date.now() + 30 * 1440 * MIN))
+    throw new UserError("Pick a date from the last 2 days to the next 30 days");
+  const email = args.email ? String(args.email).trim() : "";
+  if (email && (email.length > 254 || !EMAIL_RE.test(email))) throw new UserError("That email address doesn't look right");
+  const transferMin = args.transferMin == null ? null : Math.round(Number(args.transferMin));
+  if (transferMin != null && !(transferMin >= 0 && transferMin <= 120)) throw new UserError("Change time should be 0 to 120 min");
+
+  if ((await countHit("watch", 60)) > MAX_NEW_TRIPS_PER_MIN)
+    throw new UserError("Lots of people are starting trips right now. Try again in a minute.");
+  if ((await activeTrips()) >= MAX_ACTIVE_TRIPS)
+    throw new UserError("Fog Mode is watching as many trips as it can right now. Try again a little later, or try a replay.");
+
   const sA = await getSchedule(trainA);
   const sB = await getSchedule(trainB);
   const plan = planTrip(sA, sB, junction, junctionDate);
   const destStop = destination ? sB.stops.find((s) => s.code === destination) : undefined;
+  if (destination && !destStop) throw new UserError(`Train ${trainB} doesn't stop at ${destination}`);
+  const endsAt =
+    mode === "replay"
+      ? Date.now() + 90 * MIN
+      : Math.min(plan.bSchDep + 6 * 60 * MIN, Date.now() + 3 * 24 * 60 * MIN);
+  if (endsAt <= Date.now() + 5 * MIN) throw new UserError("That connection is already over. Pick a later date, or try a replay.");
   const id = randomUUID();
 
   const { errors } = await client.models.Trip.create({
@@ -101,29 +153,17 @@ async function watchTrip(args: any, context: Context) {
     replayFrom,
     replaySpeed,
     replayStartedAt: mode === "replay" ? Date.now() : null,
-    transferMin: args.transferMin ?? null,
+    transferMin,
     status: "watching",
     alerts: JSON.stringify([]),
+    track: JSON.stringify([]),
+    ttl: Math.floor(Date.now() / 1000) + TRIP_TTL_DAYS * 86400,
   });
   if (errors?.length) throw new Error(errors.map((e) => e.message).join("; "));
 
-  if (args.email && mode === "live") {
-    await sns.send(
-      new SubscribeCommand({
-        TopicArn: process.env.ALERT_TOPIC_ARN,
-        Protocol: "email",
-        Endpoint: String(args.email).trim(),
-        Attributes: { FilterPolicy: JSON.stringify({ tripId: [id] }) },
-      }),
-    );
-  }
-
   // One schedule per trip; it deletes itself when it ends.
   const fnArn = context.invokedFunctionArn.split(":").slice(0, 7).join(":");
-  const endsAt =
-    mode === "replay"
-      ? Date.now() + 90 * MIN
-      : Math.min(plan.bSchDep + 6 * 60 * MIN, Date.now() + 3 * 24 * 60 * MIN);
+  try {
   await scheduler.send(
     new CreateScheduleCommand({
       Name: scheduleName(id),
@@ -139,13 +179,40 @@ async function watchTrip(args: any, context: Context) {
       },
     }),
   );
+  } catch (e) {
+    // Don't leave a trip that says "watching" with nothing watching it.
+    await client.models.Trip.update({ id, status: "done", message: "Could not start watching this trip." });
+    throw e;
+  }
 
-  await checkTrip(id);
+  // Email alerts (live only). A bad address must not break the trip, so this comes last and can fail quietly.
+  let emailNote: string | null = null;
+  if (email && mode === "live") {
+    try {
+      await sns.send(
+        new SubscribeCommand({
+          TopicArn: process.env.ALERT_TOPIC_ARN,
+          Protocol: "email",
+          Endpoint: email,
+          Attributes: { FilterPolicy: JSON.stringify({ tripId: [id] }) },
+        }),
+      );
+      emailNote = "Check your inbox: AWS sent a confirmation email. Click it to get alerts.";
+    } catch (e) {
+      console.error("subscribe failed", e);
+      emailNote = "We couldn't set up email alerts for that address. The trip is still being watched here.";
+    }
+  }
+
+  await checkTrip(id, emailNote);
   return { id };
 }
 
 async function stopTrip(id: string) {
-  await client.models.Trip.update({ id, status: "done", message: "Stopped by you." });
+  if (!/^[0-9a-f-]{36}$/.test(String(id))) throw new UserError("Unknown trip");
+  const { data: trip } = await client.models.Trip.get({ id });
+  if (!trip) throw new UserError("Unknown trip");
+  if (trip.status === "watching") await client.models.Trip.update({ id, status: "done", message: "Stopped by you." });
   await deleteSchedule(id);
   return { id };
 }
@@ -164,7 +231,7 @@ async function listReplays() {
 
 // ---------------- the check ----------------
 
-async function checkTrip(tripId: string) {
+async function checkTrip(tripId: string, note: string | null = null) {
   const { data: trip } = await client.models.Trip.get({ id: tripId });
   if (!trip || trip.status !== "watching") {
     await deleteSchedule(tripId);
@@ -184,7 +251,7 @@ async function checkTrip(tripId: string) {
     const history = (await getHistory(trip.trainA, trip.startDateA!)).filter(
       (h) => parseNtesDate(h.startDate) < startA,
     );
-    const p = predict({ runA, runB, junction: trip.junction, history, transferMin: trip.transferMin ?? undefined });
+    const p = predict({ runA, runB, junction: trip.junction, history, transferMin: trip.transferMin ?? undefined, now });
 
     let alternatives = null;
     if (trip.destination && RISK_ORDER[p.risk] >= 1) {
@@ -203,19 +270,32 @@ async function checkTrip(tripId: string) {
       }
     }
 
+    // Alert when the risk goes up past anything already sent, and once more if it clears after a warning.
     const alerts: any[] = parseJson(trip.alerts) ?? [];
     const maxAlerted = alerts.reduce((m, a) => Math.max(m, RISK_ORDER[a.risk] ?? 0), 0);
-    if (RISK_ORDER[p.risk] >= 1 && RISK_ORDER[p.risk] > maxAlerted) {
+    const lastAlert = alerts[alerts.length - 1];
+    const escalated = RISK_ORDER[p.risk] >= 1 && RISK_ORDER[p.risk] > maxAlerted;
+    const cleared = maxAlerted >= 1 && RISK_ORDER[p.risk] === 0 && lastAlert && RISK_ORDER[lastAlert.risk] >= 1;
+    if (escalated || cleared) {
       const text = alertText(trip, p, alternatives);
       alerts.push({ at: now, risk: p.risk, text });
-      if (trip.mode === "live") await sendAlert(trip, p, text);
+      // A failed email must not stop the page from updating.
+      if (trip.mode === "live") await sendAlert(trip, p, text).catch((e) => console.error("alert failed", e));
     }
 
+    // Each check's estimate, so the page can show how the estimate moved against NTES.
+    const track: any[] = parseJson(trip.track) ?? [];
+    track.push({ at: now, fog: p.a.predEta, low: p.a.predLow, high: p.a.predHigh, ntes: p.a.ntesEta, chance: p.missChance, risk: p.risk });
+    if (track.length > 300) track.splice(0, track.length - 300);
+
+    // A replay's schedule stops after 90 minutes; end the trip cleanly before that.
+    const replayOver = trip.mode === "replay" && Date.now() > (trip.replayStartedAt ?? 0) + 88 * MIN;
     const done =
       p.risk === "missed" ||
       p.risk === "made" ||
       p.b.departed ||
       runA.state === "cancelled" ||
+      replayOver ||
       now > p.b.expDep + 3 * 60 * MIN;
 
     await client.models.Trip.update({
@@ -228,8 +308,10 @@ async function checkTrip(tripId: string) {
       alerts: JSON.stringify(alerts),
       lastChecked: Date.now(),
       clockNow: now,
+      track: JSON.stringify(track),
+      actualArrival: p.a.arrived ? p.a.predEta : trip.actualArrival ?? null,
       status: done ? "done" : "watching",
-      message: done ? doneMessage(p) : null,
+      message: done ? doneMessage(p) : note,
     });
     if (done) await deleteSchedule(trip.id);
   } catch (e) {
@@ -305,7 +387,9 @@ const riskLabel = (r: Risk) =>
 function doneMessage(p: Prediction): string {
   if (p.risk === "made") return "You made the connection.";
   if (p.risk === "missed") return "The connection was missed.";
-  return `Watching ended. Final estimate: ${fmtDuration(p.slackMin)} spare.`;
+  return p.slackMin >= 0
+    ? `Watching ended. Final estimate: ${fmtDuration(p.slackMin)} to spare.`
+    : `Watching ended. Final estimate: ${fmtDuration(-p.slackMin)} short.`;
 }
 
 // ---------------- recorder ----------------

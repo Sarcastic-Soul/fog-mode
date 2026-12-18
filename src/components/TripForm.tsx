@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CircleNotch } from "@phosphor-icons/react";
 import { lookupTrain, watchTrip, type Schedule } from "../lib/api";
-import { nice, todayIST } from "../lib/format";
+import { MIN, nice, todayIST } from "../lib/format";
+
+const isoIn = (days: number) => new Date(Date.now() + 330 * MIN + days * 1440 * MIN).toISOString().slice(0, 10);
+const hint = (no: string, t: { sched: Schedule | null; loading: boolean; error: string | null }, idle: string) =>
+  t.loading ? "Looking it up…" : t.error ?? (t.sched ? nice(t.sched.trainName) : no.length && no.length < 5 ? "Train numbers have 5 digits" : idle);
 import { go } from "../App";
 
 /** Look up a 5-digit train as soon as it is typed. */
@@ -12,12 +16,17 @@ function useTrain(no: string) {
   useEffect(() => {
     setSched(null);
     setError(null);
+    setLoading(false);
     if (!/^\d{5}$/.test(no)) return;
     let alive = true;
     setLoading(true);
     lookupTrain(no)
       .then((s) => alive && setSched(s))
-      .catch((e) => alive && setError(String(e?.message ?? e)))
+      .catch((e) => {
+        if (!alive) return;
+        const msg = String(e?.message ?? e);
+        setError(/invalid train|no timetable/i.test(msg) ? `We can't find train ${no}.` : `Couldn't look it up: ${msg}`);
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
@@ -103,8 +112,8 @@ export default function TripForm() {
             onChange={(e) => setANo(e.target.value.replace(/\D/g, ""))}
             aria-describedby="a-help"
           />
-          <small id="a-help" className={A.error ? "err" : ""}>
-            {A.loading ? "Looking it up…" : A.error ?? (A.sched ? nice(A.sched.trainName) : "The train that might run late")}
+          <small id="a-help" className={A.error ? "err" : ""} aria-live="polite">
+            {hint(aNo, A, "The train that might run late")}
           </small>
         </label>
         <label className="field">
@@ -118,15 +127,15 @@ export default function TripForm() {
             onChange={(e) => setBNo(e.target.value.replace(/\D/g, ""))}
             aria-describedby="b-help"
           />
-          <small id="b-help" className={B.error ? "err" : ""}>
-            {B.loading ? "Looking it up…" : B.error ?? (B.sched ? nice(B.sched.trainName) : "The train you must catch")}
+          <small id="b-help" className={B.error ? "err" : ""} aria-live="polite">
+            {hint(bNo, B, "The train you must catch")}
           </small>
         </label>
       </div>
 
       <label className="field">
-        <span>Change at</span>
-        <select value={junction} onChange={(e) => setJunction(e.target.value)} disabled={!junctions.length}>
+        <span id="j-label">Change at</span>
+        <select aria-labelledby="j-label" value={junction} onChange={(e) => setJunction(e.target.value)} disabled={!junctions.length}>
           <option value="">{A.sched ? (noCommon ? "These trains share no station" : "Pick the station") : "Enter the first train"}</option>
           {junctions.map((s) => (
             <option key={s.code} value={s.code}>
@@ -134,13 +143,17 @@ export default function TripForm() {
             </option>
           ))}
         </select>
-        {noCommon && <small className="err">The {nice(B.sched?.trainName)} doesn't stop at any station on the {nice(A.sched?.trainName)}.</small>}
+        {noCommon && (
+          <small className="err">
+            No station works: the {nice(B.sched?.trainName)} must stop somewhere after the {nice(A.sched?.trainName)} starts, and before its own last stop.
+          </small>
+        )}
       </label>
 
       <div className="field-row">
         <label className="field">
-          <span>Going to</span>
-          <select value={dest} onChange={(e) => setDest(e.target.value)} disabled={!dests.length}>
+          <span id="d-label">Going to</span>
+          <select aria-labelledby="d-label" aria-describedby="d-help" value={dest} onChange={(e) => setDest(e.target.value)} disabled={!dests.length}>
             {!dests.length && <option value="">Pick the change first</option>}
             {dests.map((s) => (
               <option key={s.code} value={s.code}>
@@ -148,11 +161,11 @@ export default function TripForm() {
               </option>
             ))}
           </select>
-          <small>So we can find other trains there</small>
+          <small id="d-help">Starts as the last stop. Used to find other trains there.</small>
         </label>
         <label className="field">
           <span>Date you reach {jName}</span>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          <input type="date" value={date} min={isoIn(-2)} max={isoIn(30)} onChange={(e) => setDate(e.target.value)} />
         </label>
       </div>
 
@@ -163,8 +176,8 @@ export default function TripForm() {
           <small>AWS sends one confirmation email first. Click it to get alerts.</small>
         </label>
         <label className="field">
-          <span>Time to change trains</span>
-          <select value={transfer} onChange={(e) => setTransfer(e.target.value)}>
+          <span id="t-label">Time to change trains</span>
+          <select aria-labelledby="t-label" value={transfer} onChange={(e) => setTransfer(e.target.value)}>
             <option value="">Auto: 5 min same platform, else 15</option>
             <option value="10">10 min</option>
             <option value="20">20 min</option>
@@ -174,7 +187,7 @@ export default function TripForm() {
       </div>
 
       {error && <p className="notice error">{error}</p>}
-      <button className="btn primary" type="submit" disabled={!ready}>
+      <button className="btn primary" type="submit" disabled={!ready} aria-describedby="submit-help">
         {busy ? (
           <>
             <CircleNotch className="spin" weight="bold" aria-hidden /> Checking both trains with NTES…
@@ -185,6 +198,11 @@ export default function TripForm() {
           </>
         )}
       </button>
+      {!ready && !busy && (
+        <small id="submit-help" className="muted">
+          {!A.sched || !B.sched ? "Enter both train numbers first." : !junction ? "Pick where you change trains." : "Pick the date."}
+        </small>
+      )}
     </form>
   );
 }

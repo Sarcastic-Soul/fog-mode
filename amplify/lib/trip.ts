@@ -1,7 +1,7 @@
 // Work out which runs of train A and train B the traveller is on, from the
 // timetables and one date: the day train A reaches the junction.
 import type { BetweenTrain, BoardTrain, Schedule } from "./parse";
-import { MIN, addDays, formatNtesDate, fromIsoDate, istParts, parseClockNear } from "./time";
+import { MIN, addDays, formatNtesDate, fromIsoDate, isoDate, istParts, parseClockNear } from "./time";
 
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -42,8 +42,12 @@ export function planTrip(schedA: Schedule, schedB: Schedule, junction: string, j
   if (bMin == null) throw new Error(`No departure time for ${schedB.trainNo} at ${junction}`);
 
   const dayJ = fromIsoDate(junctionDate);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(junctionDate) || Number.isNaN(dayJ) || isoDate(dayJ) !== junctionDate)
+    throw new Error(`"${junctionDate}" is not a real date`);
   const startA = addDays(dayJ, -(aStop.day - 1));
   const aSchArr = dayJ + aMin * MIN;
+  if (!runsOn(schedA.daysOfRun, startA))
+    throw new Error(`${schedA.trainNo} doesn't reach ${aStop.name} on ${junctionDate}. It runs on: ${schedA.daysOfRun}`);
 
   // First run of B that leaves the junction after A is due, within 3 days.
   for (let k = 0; k <= 3; k++) {
@@ -51,6 +55,8 @@ export function planTrip(schedA: Schedule, schedB: Schedule, junction: string, j
     const bSchDep = dayBJ + bMin * MIN;
     const startB = addDays(dayBJ, -(bStop.day - 1));
     if (bSchDep >= aSchArr && runsOn(schedB.daysOfRun, startB)) {
+      if (bSchDep - aSchArr > 12 * 60 * MIN)
+        throw new Error(`The next ${schedB.trainNo} leaves ${aStop.name} more than 12 hours after ${schedA.trainNo} arrives. That's not a tight connection.`);
       return {
         trainA: schedA.trainNo,
         trainB: schedB.trainNo,

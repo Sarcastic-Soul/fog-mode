@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
 import {
@@ -15,29 +15,64 @@ import { clock, dayLabel, duration, json, MIN, nice, weekday } from "../lib/form
 import { go } from "../App";
 import TimeStrip from "./TimeStrip";
 import Journey from "./Journey";
+import EstimateChart, { type TrackPoint } from "./EstimateChart";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
-export default function TripView({ id }: { id: string }) {
+/** A bad or old record should show a message, not a blank page. */
+class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (this.state.failed)
+      return (
+        <Shell>
+          <p className="notice error">Something went wrong showing this trip. Try reloading the page.</p>
+        </Shell>
+      );
+    return this.props.children;
+  }
+}
+
+export default function TripViewSafe({ id }: { id: string }) {
+  return (
+    <Boundary>
+      <TripView id={id} />
+    </Boundary>
+  );
+}
+
+function TripView({ id }: { id: string }) {
   const [trip, setTrip] = useState<Trip | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [stopError, setStopError] = useState<string | null>(null);
   const [stopping, setStopping] = useState(false);
   const [copied, setCopied] = useState(false);
+  const loaded = useRef(false);
   const tick = useTick(1000);
   const reduce = useReducedMotion();
 
   useEffect(() => {
     let alive = true;
+    // Keep the newest record: a slow poll must not overwrite a newer pushed update.
+    const take = (t: Trip) => {
+      if (!t?.trainA) return; // ignore partial events
+      loaded.current = true;
+      setTrip((cur) => (!cur || (t.updatedAt ?? "") >= (cur.updatedAt ?? "") ? t : cur));
+    };
     const load = () =>
       getTrip(id)
         .then((t) => {
           if (!alive) return;
-          if (!t) setError("We couldn't find this trip. It may have been removed.");
-          else setTrip(t);
+          if (t) take(t);
+          else if (!loaded.current) setError("We couldn't find this trip. It may have been removed.");
         })
-        .catch((e) => alive && setError(String(e?.message ?? e)));
+        // Only a failed first load is an error; later blips just wait for the next poll.
+        .catch((e) => alive && !loaded.current && setError(String(e?.message ?? e)));
     load();
-    const unsub = watchTripUpdates(id, (t) => alive && setTrip(t), () => {});
+    const unsub = watchTripUpdates(id, (t) => alive && take(t), () => {});
     // Backup in case the subscription drops (phones going to sleep, bad station Wi-Fi).
     const poll = window.setInterval(load, 30_000);
     return () => {
@@ -48,11 +83,29 @@ export default function TripView({ id }: { id: string }) {
   }, [id]);
 
   const p = useMemo(() => json<Prediction>(trip?.prediction), [trip?.prediction]);
-  const alts = useMemo(() => json<Alternative[]>(trip?.alternatives) ?? [], [trip?.alternatives]);
+  // NTES sometimes lists the same service under two numbers (e.g. 12055 and 14355); keep one.
+  const alts = useMemo(() => {
+    const seen = new Set<string>();
+    return (json<Alternative[]>(trip?.alternatives) ?? []).filter((a) => {
+      const k = `${a.expDep}|${a.arrDest}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }, [trip?.alternatives]);
   const tl = useMemo(() => json<Timeline>(trip?.timeline), [trip?.timeline]);
   const alerts = useMemo(() => json<AlertLog[]>(trip?.alerts) ?? [], [trip?.alerts]);
+  const track = useMemo(() => json<TrackPoint[]>(trip?.track) ?? [], [trip?.track]);
 
-  if (error) return <Shell><p className="notice error">{error}</p></Shell>;
+  if (error)
+    return (
+      <Shell>
+        <p className="notice error">{error}</p>
+        <button className="btn" style={{ marginTop: 16 }} onClick={() => go(null)}>
+          <ArrowLeft weight="bold" aria-hidden /> Back to Fog Mode
+        </button>
+      </Shell>
+    );
   if (!trip) return <Shell><p className="loading">Loading your trip…</p></Shell>;
 
   const A = shortName(trip.trainAName, trip.trainA);
@@ -61,31 +114,34 @@ export default function TripView({ id }: { id: string }) {
   const replay = trip.mode === "replay";
   const watching = trip.status === "watching";
   // In a replay the clock runs fast; work it out locally so it ticks every second.
-  const now =
-    replay && trip.replayFrom && trip.replayStartedAt
-      ? watching
-        ? trip.replayFrom + (tick - trip.replayStartedAt) * (trip.replaySpeed ?? 1)
-        : trip.clockNow ?? null
-      : tick;
+  const now = replayClock(trip, tick, watching);
   const chance = p ? Math.round(p.missChance * 100) : null;
   const head = headline(p, A, B, J);
+  const stopped = trip.message === "Stopped by you.";
+  document.title = `${chance != null && p && !["missed", "made"].includes(p.risk) ? `${chance}% · ` : ""}${A} → ${B} at ${J} · Fog Mode`;
 
   async function onStop() {
     setStopping(true);
+    setStopError(null);
     try {
       await stopTrip(id);
+      const t = await getTrip(id);
+      if (t) setTrip(t);
     } catch (e) {
-      setError(String((e as Error)?.message ?? e));
+      setStopError(String((e as Error)?.message ?? e));
     } finally {
       setStopping(false);
     }
   }
 
   function onCopy() {
-    navigator.clipboard?.writeText(window.location.href).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    });
+    navigator.clipboard
+      ?.writeText(window.location.href)
+      .then(() => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      })
+      .catch(() => window.prompt("Copy this link:", window.location.href));
   }
 
   return (
@@ -93,19 +149,22 @@ export default function TripView({ id }: { id: string }) {
       status={
         <>
           {watching ? <span className="pulse" /> : <Check weight="bold" />}
-          {replay ? (
+          {!watching ? (
+            <>
+              {stopped ? "Stopped" : "Finished"}
+              {replay ? " replay" : ""} · last checked {clock(replay ? trip.clockNow : trip.lastChecked)}
+            </>
+          ) : replay ? (
             <>
               Replay · {trip.replaySpeed}× · {now ? `${dayLabel(now)} ${clock(now)}` : ""}
             </>
-          ) : watching ? (
-            <>Watching · checked {clock(trip.lastChecked)}</>
           ) : (
-            <>Finished · last checked {clock(trip.lastChecked)}</>
+            <>Watching · checked {clock(trip.lastChecked)}</>
           )}
         </>
       }
     >
-      <div className="trip-pills" aria-label="Your trip">
+      <div className="trip-pills" role="group" aria-label="Your trip">
         <span className="pill">{trip.trainA} {nice(trip.trainAName)}</span>
         <ArrowRight aria-hidden />
         <span className="pill pill-strong">Change at {J}</span>
@@ -126,7 +185,7 @@ export default function TripView({ id }: { id: string }) {
         </p>
       )}
 
-      <section className="hero">
+      <section className="hero" aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
           <motion.h1
             key={head.key}
@@ -139,7 +198,7 @@ export default function TripView({ id }: { id: string }) {
           </motion.h1>
         </AnimatePresence>
         {chance != null && p && !["missed", "made"].includes(p.risk) && (
-          <div className="chance" aria-live="polite">
+          <div className="chance">
             <div className="n">{chance}%</div>
             <div className="l">chance of missing it</div>
           </div>
@@ -151,6 +210,16 @@ export default function TripView({ id }: { id: string }) {
       )}
 
       {p && <TimeStrip p={p} trainA={A} trainB={B} junction={J} now={now} />}
+
+      {p && track.length >= 2 && (
+        <EstimateChart
+          track={track}
+          trainA={A}
+          junction={J}
+          mustArriveBy={p.b.expDep - p.transferMin * MIN}
+          actual={trip.actualArrival ?? (p.a.arrived ? p.a.predEta : null)}
+        />
+      )}
 
       <section className="lower">
         <div>
@@ -173,6 +242,7 @@ export default function TripView({ id }: { id: string }) {
               {copied ? "Link copied" : "Copy link"}
             </button>
           </div>
+          {stopError && <p className="notice error">{stopError}</p>}
 
           <h2 className="h2-small">
             {replay ? "Alerts (emails are off in replays)" : "Alerts sent"}
@@ -213,7 +283,7 @@ function Shell({ children, status }: { children: React.ReactNode; status?: React
         </a>
         {status && <div className="status">{status}</div>}
       </nav>
-      {children}
+      <main>{children}</main>
       <footer className="foot">
         <a
           href="/"
@@ -244,10 +314,10 @@ function Ledger({ p, J }: { p: Prediction; J: string }) {
       <div className="ledger">
         <div className="row">
           <span>
-            {p.a.delayNow > 0 ? "Late right now" : "On time so far"}
+            {p.a.delayNow > 0 ? "Late right now" : p.a.delayNow < 0 ? "Early right now" : "On time so far"}
             <small>{Math.round(p.a.kmLeft)} km before {J}</small>
           </span>
-          <span>{p.a.delayNow} min</span>
+          <span>{Math.abs(p.a.delayNow)} min</span>
         </div>
         <div className="row">
           <span>
@@ -278,8 +348,8 @@ function Ledger({ p, J }: { p: Prediction; J: string }) {
           </div>
         )}
         <div className="row total">
-          <span>Late at {J}</span>
-          <span>{lateAtJ} min</span>
+          <span>{lateAtJ < 0 ? "Early" : "Late"} at {J}</span>
+          <span>{Math.abs(lateAtJ)} min</span>
         </div>
       </div>
       {ntesLate != null && Math.abs(ntesLate - lateAtJ) >= 10 && (
@@ -317,7 +387,7 @@ function Alternatives({ p, alts, hasDest }: { p: Prediction | null; alts: Altern
             {[
               `Leaves ${weekday(a.expDep)}`,
               ready ? `about ${duration((a.expDep - ready) / MIN)} after you're ready` : null,
-              a.platform ? `Pf ${a.platform}` : null,
+              a.platform ? `platform ${a.platform}` : null,
               a.live ? (a.delayMin ? `running ${a.delayMin} min late` : "live: on time") : "timetable time",
               a.cancelled ? "cancelled" : null,
             ]
@@ -355,10 +425,21 @@ function headline(p: Prediction | null, A: string, B: string, J: string) {
 /** "HWH RAJDHANI" → "Rajdhani", "PUSHPAK EXPRESS" → "Pushpak". Short names read better in sentences. */
 function shortName(name: string | null | undefined, no: string) {
   if (!name) return no;
-  const words = nice(name)
-    .split(" ")
-    .filter((w) => !/^(Express|Exp|Mail|SF|Superfast|Special|Spl)$/i.test(w) && /[a-z]/.test(w));
-  return words.length ? words.join(" ") : nice(name);
+  const full = nice(name);
+  const words = full.split(" ").filter((w) => !/^(Express|Mail|SF|Superfast|Special|Passenger)$/i.test(w));
+  // Drop leading station codes ("HWH", "NDLS-DDN") while a real word remains.
+  while (words.length > 1 && /^[A-Z][A-Z-]*$/.test(words[0]) && words.slice(1).some((w) => /[a-z]/.test(w))) words.shift();
+  return words.length ? words.join(" ") : full;
+}
+
+/** Replay time shown on the page. Runs locally so it ticks each second, but never strays far from the server's clock. */
+function replayClock(trip: Trip, tick: number, watching: boolean) {
+  if (trip.mode !== "replay" || !trip.replayFrom || !trip.replayStartedAt) return tick;
+  if (!watching) return trip.clockNow ?? null;
+  const speed = trip.replaySpeed ?? 1;
+  const est = trip.replayFrom + (tick - trip.replayStartedAt) * speed;
+  const server = trip.clockNow ?? est;
+  return Math.min(Math.max(est, server), server + 70_000 * speed);
 }
 
 function useTick(ms: number) {

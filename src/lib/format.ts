@@ -23,16 +23,43 @@ export function todayIST() {
   return new Date(Date.now() + 330 * MIN).toISOString().slice(0, 10);
 }
 
-/** NTES names are upper case ("HWH RAJDHANI"). Title-case words, keep codes like HWH as they are. */
+// Common Indian Railways name abbreviations in NTES data.
+const ABBR: Record<string, string> = {
+  SHTBDI: "Shatabdi",
+  SHATABDI: "Shatabdi",
+  JANSHTBDI: "Jan Shatabdi",
+  JANSHATABDI: "Jan Shatabdi",
+  SMPRK: "Sampark",
+  RJDHNI: "Rajdhani",
+  DRNTO: "Duronto",
+  GRTH: "Garib Rath",
+  SUPFST: "Superfast",
+  SPL: "Special",
+  EXP: "Express",
+  EXPRES: "Express",
+  PASS: "Passenger",
+  JN: "Jn",
+  CNTL: "Central",
+  CTRL: "Central",
+};
+// Short words that are real words, not station codes.
+const WORDS = new Set(["NEW", "OLD", "AND", "THE", "MAIL", "ROAD", "CITY", "GANJ", "PUR", "WEST", "EAST", "HALT", "PORT", "FORT", "MAIN", "TOWN", "BAGH", "DHAM", "PARK", "KHAS", "KHURD", "KALAN"]);
+
+/** NTES names are upper case ("DDN SHTBDI EXP"). Expand abbreviations, title-case words, keep codes like HWH as they are. */
 export function nice(name?: string | null) {
   if (!name) return "";
-  return name
-    .split(/\s+/)
-    .map((w) => {
-      if (w === "JN") return "Jn";
-      if (w === "EXP") return "Express";
-      if (!/[AEIOU]/i.test(w) || /\d/.test(w)) return w.toUpperCase();
-      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  const words = name.trim().split(/\s+/);
+  return words
+    .map((w, i) => {
+      const u = w.toUpperCase();
+      if (ABBR[u]) return ABBR[u];
+      // "BIHAR S KRANTI": a lone S before KRANTI is Sampark.
+      if (u === "S" && words[i + 1]?.toUpperCase() === "KRANTI") return "Sampark";
+      if (/\d/.test(w) || /[-/]/.test(w)) return u;
+      // Codes: up to 3 letters (HWH, ASR), or 4 letters not ending in a vowel (NDLS, ANVT).
+      // Four-letter place names usually end in a vowel (AGRA, PUNE, KOTA).
+      if (!WORDS.has(u) && (u.length <= 3 || (u.length === 4 && !/[AEIOU]$/.test(u)))) return u;
+      return u.charAt(0) + u.slice(1).toLowerCase();
     })
     .join(" ");
 }

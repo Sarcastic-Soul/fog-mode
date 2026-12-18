@@ -33,8 +33,14 @@ const schema = a
         clockNow: a.float(), // "now" for this trip (replay time in replay mode)
         alerts: a.json(),
         message: a.string(),
+        // Each check's estimate, for the "how the estimate moved" chart: [{at, fog, ntes, risk, chance}].
+        track: a.json(),
+        // Actual arrival of train A at the junction, once known (epoch ms).
+        actualArrival: a.float(),
+        ttl: a.integer(), // epoch seconds; DynamoDB deletes the trip after this
       })
-      .authorization((allow) => [allow.publicApiKey().to(["read"])]),
+      // Public can read one trip by id and get its live updates; no listing of all trips.
+      .authorization((allow) => [allow.publicApiKey().to(["get", "listen"])]),
 
     // Timetable of one train, for the trip form (pick junction / destination).
     lookupTrain: a
@@ -83,6 +89,6 @@ export const data = defineData({
   schema,
   authorizationModes: {
     defaultAuthorizationMode: "apiKey",
-    apiKeyAuthorizationMode: { expiresInDays: 30 },
+    apiKeyAuthorizationMode: { expiresInDays: 365 },
   },
 });

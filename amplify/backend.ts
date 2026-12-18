@@ -31,16 +31,25 @@ const recordings = new s3.Bucket(stack, "Recordings", {
   removalPolicy: RemovalPolicy.DESTROY,
   autoDeleteObjects: true,
 });
-recordings.grantReadWrite(fn);
+recordings.grantRead(fn);
+recordings.grantPut(fn);
 
 // Email alerts. Each subscription is filtered to one trip.
 const topic = new sns.Topic(stack, "AlertTopic", { displayName: "Fog Mode" });
 topic.grantPublish(fn);
-fn.addToRolePolicy(new iam.PolicyStatement({ actions: ["sns:Subscribe"], resources: [topic.topicArn] }));
+fn.addToRolePolicy(
+  new iam.PolicyStatement({
+    actions: ["sns:Subscribe"],
+    resources: [topic.topicArn],
+    conditions: { StringEquals: { "sns:Protocol": "email" } },
+  }),
+);
 
 // Role EventBridge Scheduler uses to call the function for each watched trip.
 const schedulerRole = new iam.Role(stack, "TripSchedulerRole", {
-  assumedBy: new iam.ServicePrincipal("scheduler.amazonaws.com"),
+  assumedBy: new iam.ServicePrincipal("scheduler.amazonaws.com", {
+    conditions: { StringEquals: { "aws:SourceAccount": stack.account } },
+  }),
 });
 schedulerRole.addToPolicy(new iam.PolicyStatement({ actions: ["lambda:InvokeFunction"], resources: [fn.functionArn] }));
 fn.addToRolePolicy(
@@ -49,7 +58,21 @@ fn.addToRolePolicy(
     resources: [`arn:aws:scheduler:${stack.region}:${stack.account}:schedule/default/fog-*`],
   }),
 );
-fn.addToRolePolicy(new iam.PolicyStatement({ actions: ["iam:PassRole"], resources: [schedulerRole.roleArn] }));
+// Counting active trips (a cap against abuse of the public API). ListSchedules can't be scoped.
+fn.addToRolePolicy(new iam.PolicyStatement({ actions: ["scheduler:ListSchedules"], resources: ["*"] }));
+fn.addToRolePolicy(
+  new iam.PolicyStatement({
+    actions: ["iam:PassRole"],
+    resources: [schedulerRole.roleArn],
+    conditions: { StringEquals: { "iam:PassedToService": "scheduler.amazonaws.com" } },
+  }),
+);
+
+// Old trips expire on their own (the Lambda sets "ttl", epoch seconds).
+backend.data.resources.cfnResources.amplifyDynamoDbTables["Trip"].timeToLiveAttribute = {
+  attributeName: "ttl",
+  enabled: true,
+};
 
 backend.fogEngine.addEnvironment("CACHE_TABLE", cache.tableName);
 backend.fogEngine.addEnvironment("REC_BUCKET", recordings.bucketName);

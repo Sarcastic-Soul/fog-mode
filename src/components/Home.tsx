@@ -4,11 +4,15 @@ import { CircleNotch, Play } from "@phosphor-icons/react";
 import { listReplays, watchTrip, type Replay } from "../lib/api";
 import { go } from "../App";
 import TripForm from "./TripForm";
+import Accuracy from "./Accuracy";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
 export default function Home() {
   const reduce = useReducedMotion();
+  useEffect(() => {
+    document.title = "Fog Mode · Will you make your connection?";
+  }, []);
   const fade = (i: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease, delay: i * 0.06 } };
 
@@ -21,6 +25,7 @@ export default function Home() {
         <div className="status">For trips with a change of train</div>
       </nav>
 
+      <main>
       <section className="home-hero">
         <motion.h1 {...fade(0)}>
           Fog makes trains hours late. Know if you'll miss your connection <em>before you reach the platform.</em>
@@ -43,6 +48,8 @@ export default function Home() {
           <TripForm />
         </motion.div>
       </section>
+
+      <Accuracy />
 
       <section className="how">
         <h2>How the estimate works</h2>
@@ -77,6 +84,7 @@ export default function Home() {
         </p>
       </section>
 
+      </main>
       <footer className="foot">
         <span>Data: NTES, Indian Railways. Estimates, not promises.</span>
         <a href="https://github.com/Sarcastic-Soul/fog-mode">Source on GitHub</a>
@@ -88,6 +96,7 @@ export default function Home() {
 function Replays() {
   const [items, setItems] = useState<Replay[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [startError, setStartError] = useState<string | null>(null);
   const [starting, setStarting] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,7 +107,7 @@ function Replays() {
 
   async function start(r: Replay) {
     setStarting(r.id);
-    setError(null);
+    setStartError(null);
     try {
       const { id } = await watchTrip({
         trainA: r.trainA,
@@ -109,7 +118,7 @@ function Replays() {
       });
       go(id);
     } catch (e) {
-      setError(String((e as Error)?.message ?? e));
+      setStartError(String((e as Error)?.message ?? e));
       setStarting(null);
     }
   }
@@ -118,6 +127,8 @@ function Replays() {
   if (!items) return <p className="loading">Loading recordings…</p>;
   if (!items.length) return <p className="muted">No recordings yet.</p>;
   return (
+    <>
+    {startError && <p className="notice error">{startError}</p>}
     <ul className="replays">
       {items.map((r) => (
         <li key={r.id}>
@@ -135,5 +146,6 @@ function Replays() {
         </li>
       ))}
     </ul>
+    </>
   );
 }

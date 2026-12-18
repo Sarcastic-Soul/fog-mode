@@ -74,6 +74,15 @@ describe("trip planning", () => {
     expect(plan.startDateB).toBe("17-Dec-2026");
     expect(plan.plannedBufferMin).toBe(100); // 21:30 -> 23:10
   });
+
+  it("rejects dates that don't exist or days the train doesn't run", () => {
+    const a = parseSchedule(fx("schedule_12302"));
+    const b = parseSchedule(fx("schedule_12533"));
+    expect(() => planTrip(a, b, "CNB", "2026-02-30")).toThrow(/not a real date/);
+    expect(() => planTrip(a, b, "CNB", "2026-13-45")).toThrow(/not a real date/);
+    if (!/daily/i.test(a.daysOfRun) && !/fri/i.test(a.daysOfRun))
+      expect(() => planTrip(a, b, "CNB", "2026-12-18")).toThrow(/doesn't reach/); // a Friday
+  });
 });
 
 describe("prediction", () => {
@@ -100,6 +109,20 @@ describe("prediction", () => {
     const p = predict({ runA: early, runB: b, junction: "CNB", history });
     expect(p.risk).toBe("low");
     expect(p.slackMin).toBeGreaterThan(30);
+  });
+
+  it("never predicts an arrival or departure in the past", () => {
+    const now = ist(2026, 11, 18, 3, 0); // well after both NTES estimates
+    const p = predict({ runA, runB: { ...runB, stops: runB.stops.map((s) => (s.code === "CNB" ? { ...s, departed: false } : s)) }, junction: "CNB", history, now });
+    expect(p.a.predEta).toBeGreaterThanOrEqual(now);
+    expect(p.a.predLow).toBeGreaterThanOrEqual(now);
+    expect(p.b.expDep).toBeGreaterThanOrEqual(now);
+  });
+
+  it("calls the connection missed when train B is cancelled", () => {
+    const p = predict({ runA, runB: { ...runB, state: "cancelled" as const }, junction: "CNB", history });
+    expect(p.risk).toBe("missed");
+    expect(p.reasons[0]).toMatch(/cancelled/);
   });
 
   it("suggests alternatives from the junction", () => {

@@ -1,44 +1,110 @@
 # Fog Mode
 
-Every winter, fog makes North Indian trains run hours late. If your trip has a change of train at a junction, a late first train can make you miss the second one, and you usually find out on the platform.
+**Will the late train make you miss your connection? Find out before you reach the platform.**
 
-Fog Mode watches your first train, predicts when it will really reach the junction, tells you how likely you are to miss your connection, and lists other trains from the junction that still get you home.
+Live: **https://main.ddw1ldnllfxj1.amplifyapp.com** · Built solo for WinterHacks (WeMakeDevs x AWS), Dec 17–20, 2026.
 
-Built solo for WinterHacks (WeMakeDevs x AWS), Dec 17–20, 2026.
+## The problem
 
-## How it works
+Every winter, fog across North India makes long-distance trains run hours late. On the night of 17 Dec 2026, the Howrah Rajdhani left New Delhi 3 h 10 min late. Anyone changing at Kanpur for the 23:10 Pushpak Express to Bhopal was going to miss it, but at 23:40 NTES, the official Indian Railways enquiry system, still expected the Rajdhani at Kanpur at 00:54. Fog Mode said about 01:26. It actually arrived at **01:58**, 268 minutes late.
 
-- **Live data** from NTES, the Indian Railways running status system: delay at every station, platforms, timetables and the station board.
-- **Prediction:** delay now, plus how fast the train is losing time today, plus how it did on the same stretch over its last 3 runs. The result is a time range and a chance of missing the connection, with reasons in plain English.
-- **Alerts** by email when the risk goes up.
-- **Replay mode:** real fog mornings are recorded, so the demo can replay them at 10x speed.
+Many long trips in India need a change of train. When the first train is late, you usually find out on the platform at 2 a.m., after the second train has gone. NTES shows each train on its own, and tends to assume a late train will make up time. In fog, it often doesn't.
 
-## AWS services
+## What Fog Mode does
 
-All serverless, in `ap-south-1`:
+1. You enter your two trains and the station where you change. The station and destination lists fill in from the timetables.
+2. Fog Mode follows the first train live and estimates when it will **really** reach the junction, as a time range.
+3. It shows the **chance you miss** the second train, in plain words, with the reasons ("losing time today", "lost 21 min on this stretch on its last 3 runs").
+4. If the risk goes up, it **emails you**, and lists **other trains** from the junction that still get you to your destination.
+5. **Replay mode** plays back real fog nights recorded from NTES at 6–30× speed, so anyone can see it work at any time of day.
 
-| Service | Used for |
+## Does it work? An honest backtest
+
+Every NTES response the app fetched is saved to S3. [`scripts/backtest.mts`](scripts/backtest.mts) replays those recordings and compares Fog Mode's estimate, NTES's estimate and the real arrival, using the same `predict()` code that runs in production.
+
+599 points from 12 real runs of 11 trains (17 Dec 23:12 to 18 Dec 09:20 IST):
+
+| Time before the train arrived | Points | Fog Mode average error | NTES average error | Fog Mode closer |
+|---|---|---|---|---|
+| 0–1 h | 20 | 12 min | 11 min | 50% |
+| 1–3 h | 227 | 17 min | 31 min | 85% |
+| 3–6 h | 231 | 25 min | 49 min | 86% |
+| 6 h+ | 121 | 41 min | 69 min | 90% |
+| **All** | **599** | **25 min** | **45 min** | **85%** |
+
+Asked "will I make a train that leaves 10–45 min after mine?", Fog Mode was right **78%** of the time and NTES **64%**. For trains already 30+ min late, it was 79% against 57%.
+
+Two examples from the data:
+- 12423 Dibrugarh Rajdhani, at 06:10, about 3 hours out of Rangiya: NTES said 07:58, Fog Mode 09:17. It arrived at **09:07**.
+- 12565 Bihar Sampark Kranti into New Delhi, at 02:40: NTES said 05:05, Fog Mode 06:32. It arrived at **05:42**. Fog Mode was too pessimistic here, because the train had lost most of its time early on and then held steady.
+
+Limits, stated plainly: this is about 10 hours of recordings from one fairly mild fog night, so points from the same run are linked. In the last hour NTES is as good or slightly better. Full method and caveats: [docs/accuracy.md](docs/accuracy.md).
+
+## How the estimate works
+
+Predicted delay at the junction = **delay now** + the average of two signals:
+
+- **Today's pace:** if the train has lost *x* minutes per km since it left, it will probably keep doing so for the km that are left (capped).
+- **Past runs:** how much delay its last 3 finished runs gained between the same point and the junction.
+
+If neither is available it falls back to NTES's own estimate. The spread (σ) grows with distance left, with how much past runs varied, and with how far we disagree with NTES. Slack = B's departure − A's estimated arrival − time to change (5 min on the same platform, 15 otherwise). Chance of missing = Φ(−slack / σ). Code: [`amplify/lib/predict.ts`](amplify/lib/predict.ts).
+
+## Architecture (all serverless, ap-south-1)
+
+```mermaid
+flowchart LR
+  U[Browser] -->|static site| H[Amplify Hosting]
+  U -->|GraphQL + live updates| A[AWS AppSync]
+  A -->|resolvers| L[Lambda: fog-engine]
+  A <-->|Trip records| T[(DynamoDB: Trip)]
+  L -->|create / delete one schedule per trip| S[EventBridge Scheduler]
+  S -->|every 10 min, or 1 min in replay| L
+  L -->|writes Trip, AppSync pushes it to the page| A
+  L <--> C[(DynamoDB: NTES cache, TTL)]
+  L -->|every response recorded| R[(S3: recordings, 30-day expiry)]
+  L -->|alert emails, filtered per trip| N[SNS]
+  L -->|HTTPS| X[NTES, Indian Railways]
+```
+
+| AWS service | What it does here |
 |---|---|
-| AWS Amplify Gen2 | App, hosting and backend as code |
-| AWS AppSync | GraphQL API and live updates to the page |
-| AWS Lambda | `fog-engine`: API, per-trip checks, recorder |
-| Amazon EventBridge Scheduler | One schedule per watched trip, deleted when the trip ends |
-| Amazon DynamoDB | Trips and a short cache of NTES responses |
-| Amazon S3 | Recorded NTES responses for replay |
-| Amazon SNS | Email alerts, filtered per trip |
+| **Amplify Gen2 + Hosting** | Backend as TypeScript code (CDK underneath), and hosting for the React site |
+| **AppSync** | GraphQL API, plus subscriptions that push each new estimate to the open page |
+| **Lambda** | One function, `fog-engine`: API resolvers, the per-trip check, and the recorder |
+| **EventBridge Scheduler** | One schedule per watched trip, created at runtime. It deletes itself when the trip ends. A second schedule runs the recorder every 10 min |
+| **DynamoDB** | Trip records (with TTL) and a short cache of NTES responses (TTL), so we stay gentle with NTES |
+| **S3** | Every NTES response, saved for replay mode and the backtest. Private, 30-day expiry |
+| **SNS** | Email alerts. One topic, with each subscription filtered to its own trip id |
+| **IAM, CloudWatch Logs, CloudFormation** | Least-privilege roles (PassRole limited to the Scheduler role), 1-month log retention, everything deployed as one stack |
 
-## Run it
+Nothing runs when nobody is watching, apart from the small recorder. Cost so far is a few cents.
+
+**Guardrails on the public API:** input validation, at most 25 trips watched at once, rate limits on new trips and lookups (DynamoDB counters), trips can't be listed by the public, and email subscribe can fail without breaking a trip.
+
+## Run it yourself
 
 ```bash
 npm install
-npx ampx sandbox --profile <your-aws-profile>   # deploys the backend, writes amplify_outputs.json
-npm run dev
-npm test
+npx ampx sandbox --once --profile <aws-profile>   # deploys the backend, writes amplify_outputs.json
+npm run dev                                       # http://localhost:5173
+npm test                                          # model, parsing and planning tests
+AMPLIFY_APP_ID=<id> scripts/deploy-web.sh         # build and upload the site to Amplify Hosting
 ```
 
-More detail in [PLAN.md](PLAN.md). Event notes are in [docs/hackathon](docs/hackathon).
+## Built during the event
 
-## Credits
+All the code was written from Dec 17, 2026 onwards (see the git history). Before the event: reading the rules and choosing the idea.
 
-- NTES request format ported from [x64vbhv/ntes-client](https://github.com/x64vbhv/ntes-client) (MIT).
-- Built with help from Claude Code.
+## AI tools used
+
+- **Claude Code** (Anthropic) did most of the coding, with me deciding the direction: the idea and data source research, the backend, the UI, and a group of review agents that tested the app against the judging criteria before the final fixes.
+- Design skills used inside Claude Code: my own `design-guardrails` rules, `minimalist-skill` and `dataviz` (the chart colours were checked with its colour-blindness validator).
+- The demo video is made with my own AI video pipeline.
+
+## Data source and credits
+
+- Train data comes from **NTES** (enquiry.indianrail.gov.in), the public Indian Railways running-status service, through the same endpoint its Android app uses. The request format is ported from [x64vbhv/ntes-client](https://github.com/x64vbhv/ntes-client) (MIT). This is not an official API. Fog Mode keeps its calls low (caching, one call at a time), and replay mode works without NTES at all.
+- Fonts: Instrument Serif, Geist and Geist Mono (Google Fonts, OFL). Icons: Phosphor.
+- Estimates, not promises. Always check the station announcements.
+
+More notes: [PLAN.md](PLAN.md). Event rules: [docs/hackathon](docs/hackathon).

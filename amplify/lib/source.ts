@@ -4,9 +4,10 @@
 // Every live running-status response is also saved to S3, so any train the
 // app has watched can later be replayed exactly as it happened.
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import { DynamoDBDocumentClient, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ntes } from "./ntes";
+import { parseNtesDate } from "./time";
 import {
   parseBetween,
   parseBoard,
@@ -92,6 +93,21 @@ export async function recordingRange(kind: string, id: string): Promise<{ first:
 /** Replay clock: when set, data is read from recordings at this time instead of live NTES. */
 export type Clock = { replayAt?: number };
 
+/** Count a hit in a time window (e.g. per minute) and return the new count. Used as a cheap global rate limit. */
+export async function countHit(name: string, windowSec: number): Promise<number> {
+  const win = Math.floor(Date.now() / 1000 / windowSec);
+  const r = await ddb.send(
+    new UpdateCommand({
+      TableName: TABLE(),
+      Key: { pk: `rl:${name}:${win}` },
+      UpdateExpression: "ADD n :one SET expiresAt = :exp",
+      ExpressionAttributeValues: { ":one": 1, ":exp": (win + 2) * windowSec },
+      ReturnValues: "UPDATED_NEW",
+    }),
+  );
+  return Number(r.Attributes?.n ?? 0);
+}
+
 export const getSchedule = (trainNo: string): Promise<Schedule> =>
   cached(`schedule:${trainNo}`, 7 * 24 * HOUR, async () => parseSchedule(await ntes.schedule(trainNo)));
 
@@ -124,9 +140,13 @@ export async function getRun(trainNo: string, startDate: string, clock: Clock = 
 }
 
 /** Finished recent runs of a train (up to 3), for the history part of the prediction. */
-export async function getHistory(trainNo: string, excludeStartDate: string): Promise<Run[]> {
+/** Up to 3 finished runs of a train that started before `beforeStartDate` (NTES format). */
+export async function getHistory(trainNo: string, beforeStartDate: string): Promise<Run[]> {
   const info = await getTrainInfo(trainNo);
-  const past = info.runs.filter((r) => r.state === "arrived" && r.startDate !== excludeStartDate).slice(0, 3);
+  const before = parseNtesDate(beforeStartDate);
+  const past = info.runs
+    .filter((r) => r.state === "arrived" && parseNtesDate(r.startDate) < before)
+    .slice(0, 3);
   const runs: (Run | null)[] = [];
   for (const r of past) runs.push(await getRun(trainNo, r.startDate).catch(() => null));
   return runs.filter((r): r is Run => r != null && r.state === "arrived");
