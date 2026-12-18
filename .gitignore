@@ -37,3 +37,4 @@ amplifyconfiguration*
 .env
 .env.*
 spikes/**/node_modules
+.tmp/
