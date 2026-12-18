@@ -5,7 +5,7 @@ import { MIN, nice, todayIST } from "../lib/format";
 
 const isoIn = (days: number) => new Date(Date.now() + 330 * MIN + days * 1440 * MIN).toISOString().slice(0, 10);
 const hint = (no: string, t: { sched: Schedule | null; loading: boolean; error: string | null }, idle: string) =>
-  t.loading ? "Looking it up…" : t.error ?? (t.sched ? nice(t.sched.trainName) : no.length && no.length < 5 ? "Train numbers have 5 digits" : idle);
+  t.loading ? <><CircleNotch className="spin" weight="bold" aria-hidden /> Looking up</> : t.error ?? (t.sched ? nice(t.sched.trainName) : no.length && no.length < 5 ? "Train numbers have 5 digits" : idle);
 import { go } from "../App";
 
 /** Look up a 5-digit train as soon as it is typed. */

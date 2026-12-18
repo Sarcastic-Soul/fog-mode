@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { m, useReducedMotion } from "motion/react";
 import { CircleNotch, Play } from "@phosphor-icons/react";
+import { TopBar } from "./Loader";
 import { watchTrip, type Replay } from "../lib/api";
 import { SCENARIOS } from "../../amplify/lib/scenarios";
 import { go } from "../App";
@@ -131,6 +132,7 @@ function Replays() {
   if (!items.length) return <p className="muted">No recordings yet.</p>;
   return (
     <>
+    <TopBar on={!!starting} />
     {startError && <p className="notice error">{startError}</p>}
     <ul className="replays">
       {items.map((r) => (

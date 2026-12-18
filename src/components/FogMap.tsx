@@ -9,6 +9,7 @@ import type { FogReport, Prediction, Timeline } from "../lib/api";
 import { clock } from "../lib/format";
 import { INK, INK2, addFogLayers, createMap, esc, fogLabels, fogPoints, levelWord, mapAvailable, visText, type LonLat } from "../lib/mapkit";
 import MapLookSwitch from "./MapLookSwitch";
+import { Spinner } from "./Loader";
 
 type PathPt = [number, number, number]; // km, lon, lat
 
@@ -267,6 +268,7 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName, clockN
     <section className="fogmap" aria-label={`Map of the ${A}'s route to ${J}, with fog reported by airports along the way`}>
       <div ref={el} className="fogmap-canvas" />
       <MapLookSwitch map={ready ? map.current : null} />
+      {!ready && <div className="map-wait"><Spinner /></div>}
       <div ref={card} className="fogmap-card">
         <h2 className="h2-map">Fog on the way</h2>
         {fog ? (

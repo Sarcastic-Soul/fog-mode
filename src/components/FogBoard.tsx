@@ -5,6 +5,7 @@ import maplibregl, { type GeoJSONSource, type Map as MlMap, type Marker } from "
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useReducedMotion } from "motion/react";
 import { Pause, Play } from "@phosphor-icons/react";
+import { Skel, Spinner } from "./Loader";
 import { fogNow, type BoardTrain, type FogBoard as Board } from "../lib/api";
 import { clock, duration, shortName } from "../lib/format";
 import { INK, INK2, LAMP, RED, addFogLayers, createMap, esc, fogLabels, fogPoints, mapAvailable, visText, type LonLat } from "../lib/mapkit";
@@ -230,6 +231,7 @@ export default function FogBoard() {
     <section className="board" aria-label="Map of the trains Fog Mode follows and the fog airports report">
       <div ref={el} className="fogmap-canvas" />
       <MapLookSwitch map={ready ? map.current : null} />
+      {!ready && <div className="map-wait"><Spinner /></div>}
       <div className="board-card">
         <div className="seg" role="group" aria-label="Which time to show">
           <button className={mode === "live" ? "on" : ""} aria-pressed={mode === "live"} onClick={() => (setPlaying(false), setMode("live"))}>
@@ -241,7 +243,18 @@ export default function FogBoard() {
         </div>
         <h2 className="h2-map">{mode === "live" ? "Fog right now" : `Fog at ${clock(at)}, ${NIGHT.label.split("–")[1]}`}</h2>
         {!board || !stats ? (
-          <p className="fm-sub">{error ?? "Loading trains and airport reports…"}</p>
+          error ? (
+            <p className="fm-sub">{error}</p>
+          ) : (
+            <div className="card-skel" aria-busy="true">
+              <Skel w="70%" h={30} r={5} />
+              <Skel w="45%" h={30} r={5} />
+              <Skel w="80%" h={12} />
+              <Skel w="100%" h={12} />
+              <Skel w="100%" h={12} />
+              <span className="sr-only">Loading trains</span>
+            </div>
+          )
         ) : (
           <>
             <p className="fm-big">

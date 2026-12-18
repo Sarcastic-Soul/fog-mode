@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, BellSimpleRinging, Check, Cube, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, BellSimpleRinging, Check, CircleNotch, Cube, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
+import { Spinner, TopBar, TripSkeleton } from "./Loader";
 import { enablePush, pushOnFor, pushState, type PushState } from "../lib/push";
 import {
   getTrip,
@@ -118,7 +119,7 @@ function TripView({ id }: { id: string }) {
         </button>
       </Shell>
     );
-  if (!trip) return <Shell><p className="loading">Loading your trip…</p></Shell>;
+  if (!trip) return <Shell><TripSkeleton /></Shell>;
 
   const A = shortName(trip.trainAName, trip.trainA);
   const B = shortName(trip.trainBName, trip.trainB);
@@ -176,6 +177,7 @@ function TripView({ id }: { id: string }) {
         </>
       }
     >
+      <TopBar on={stopping} />
       <div className="trip-pills" role="group" aria-label="Your trip">
         <span className="pill">{trip.trainA} {nice(trip.trainAName)}</span>
         <ArrowRight aria-hidden />
@@ -192,8 +194,7 @@ function TripView({ id }: { id: string }) {
 
       {replay && (
         <p className="replay-note">
-          <Play weight="fill" aria-hidden /> This is a replay of real NTES data recorded on {dayLabel(trip.replayFrom ?? Date.now())}, played at{" "}
-          {trip.replaySpeed}× speed. Fog Mode re-checks every minute, which is every {trip.replaySpeed} minutes of train time.
+          <Play weight="fill" aria-hidden /> Replay of real NTES data, {dayLabel(trip.replayFrom ?? Date.now())} · {trip.replaySpeed}× speed
         </p>
       )}
 
@@ -224,7 +225,7 @@ function TripView({ id }: { id: string }) {
       {advice && <AdviceBox a={advice} />}
 
       {tl && hasMapKey && (
-        <Suspense fallback={<div className="fogmap" aria-hidden />}>
+        <Suspense fallback={<div className="fogmap map-wait-box"><Spinner /></div>}>
           <FogMap tl={tl} fog={fog} p={p} junction={trip.junction} A={A} B={B} J={J} destName={nice(trip.destinationName) || null}
             clockNow={trip.clockNow ?? null}
             simSpeed={trip.mode === "replay" ? trip.replaySpeed ?? 1 : 1}
@@ -282,7 +283,7 @@ function TripView({ id }: { id: string }) {
             {watching && (
               <button className="btn" onClick={onStop} disabled={stopping}>
                 <X weight="bold" aria-hidden />
-                {stopping ? "Stopping…" : "Stop watching"}
+                {stopping ? <><CircleNotch className="spin" weight="bold" aria-hidden /> Stopping</> : "Stop watching"}
               </button>
             )}
             <button className="btn" onClick={onCopy}>
@@ -370,7 +371,7 @@ function DevicePush({ tripId }: { tripId: string }) {
       {(state === "ready" || state === "on") && (
         <button className={`btn${state === "on" ? "" : " primary"}`} onClick={on} disabled={busy || state === "on"}>
           {state === "on" ? <Check weight="bold" aria-hidden /> : <BellSimpleRinging weight="bold" aria-hidden />}
-          {state === "on" ? "Alerts on for this device" : busy ? "Turning on…" : "Get alerts on this device"}
+          {state === "on" ? "Alerts on for this device" : busy ? <><CircleNotch className="spin" weight="bold" aria-hidden /> Turning on</> : "Get alerts on this device"}
         </button>
       )}
       <p className="muted small" role="status">{err ?? note[state]}</p>

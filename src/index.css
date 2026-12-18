@@ -345,3 +345,31 @@ h2 em { font-style: italic; }
 /* Map / Satellite switch, left of the zoom buttons */
 .map-look { position: absolute; top: 12px; right: 66px; z-index: 2; background: rgba(228, 231, 227, 0.94); box-shadow: 0 1px 3px rgba(28, 33, 30, 0.18); }
 .map-look button { min-height: 32px; padding: 4px 10px; font-size: 12.5px; }
+
+/* ---------- loaders ---------- */
+.topbar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 50; overflow: hidden; background: rgba(200, 90, 18, 0.15); }
+.topbar::before { content: ""; position: absolute; top: 0; bottom: 0; width: 35%; background: var(--lamp); animation: topbar 1.1s var(--ease) infinite; }
+@keyframes topbar { from { left: -35%; } to { left: 100%; } }
+.skel { display: block; background: linear-gradient(90deg, var(--fog-2) 0%, #eceeeb 45%, var(--fog-2) 90%); background-size: 220% 100%; animation: skel 1.4s ease-in-out infinite; }
+@keyframes skel { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.spinner { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font: 400 13px var(--mono); }
+.spinner svg { width: 22px; height: 22px; color: var(--lamp); }
+.map-wait { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; pointer-events: none; }
+.map-wait.soft { inset: auto; top: 58px; right: 66px; }
+.map-wait.soft .spinner { background: rgba(228, 231, 227, 0.94); padding: 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(28, 33, 30, 0.18); }
+.map-wait-box { display: grid; place-items: center; }
+.card-skel { display: grid; gap: 10px; margin-top: 6px; }
+.trip-skel { margin-top: 28px; }
+.trip-skel .row { display: flex; flex-wrap: wrap; gap: 10px; }
+.trip-skel .hero-skel { display: flex; gap: 32px; align-items: flex-end; margin-top: 44px; }
+.trip-skel .map-skel { margin: 48px -32px 0; height: 540px; background: var(--fog-2); display: grid; place-items: center; border-top: 1px solid var(--fog-3); border-bottom: 1px solid var(--fog-3); }
+button .spin { vertical-align: -2px; margin-right: 4px; }
+@media (max-width: 700px) {
+  .trip-skel .hero-skel { flex-direction: column; align-items: stretch; gap: 20px; }
+  .trip-skel .map-skel { margin: 36px -18px 0; height: 460px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar::before { animation: none; left: 0; width: 100%; opacity: 0.6; }
+  .skel { animation: none; }
+  .spin { animation-duration: 2.4s; }
+}
