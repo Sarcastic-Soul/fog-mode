@@ -1,0 +1,15 @@
+{
+  "name": "Fog Mode",
+  "short_name": "Fog Mode",
+  "description": "Will the late train make you miss your connection? Find out before you reach the platform.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#e4e7e3",
+  "theme_color": "#e4e7e3",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

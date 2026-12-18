@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, BellSimpleRinging, Check, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
+import { enablePush, pushOnFor, pushState, type PushState } from "../lib/push";
 import {
   getTrip,
   stopTrip,
@@ -259,6 +260,7 @@ function TripView({ id }: { id: string }) {
           <h2 className="h2-small">
             {replay ? "Alerts (emails are off in replays)" : "Alerts sent"}
           </h2>
+          {watching && <DevicePush tripId={id} />}
           {alerts.length ? (
             <ul className="alerts">
               {[...alerts].reverse().map((a) => (
@@ -276,6 +278,42 @@ function TripView({ id }: { id: string }) {
         </div>
       </section>
     </Shell>
+  );
+}
+
+/** "Get alerts on this device": Web Push notifications for this trip, even with the page closed. */
+function DevicePush({ tripId }: { tripId: string }) {
+  const [state, setState] = useState<PushState>(() => (pushOnFor(tripId) ? "on" : pushState()));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  async function on() {
+    setBusy(true);
+    setErr(null);
+    try {
+      setState(await enablePush(tripId));
+    } catch (e) {
+      setErr(String((e as Error)?.message ?? e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const note: Record<PushState, string> = {
+    ready: "A notification if the risk goes up, even with this page closed.",
+    on: "You'll get a notification here if the risk goes up.",
+    denied: "Notifications are blocked for this site. Allow them in your browser's site settings, then try again.",
+    "ios-install": "On iPhone: tap Share, then Add to Home Screen, open Fog Mode from there and turn alerts on.",
+    unsupported: "This browser can't show notifications. Try Chrome, Edge, Firefox or Safari.",
+  };
+  return (
+    <div className="push">
+      {(state === "ready" || state === "on") && (
+        <button className={`btn${state === "on" ? "" : " primary"}`} onClick={on} disabled={busy || state === "on"}>
+          {state === "on" ? <Check weight="bold" aria-hidden /> : <BellSimpleRinging weight="bold" aria-hidden />}
+          {state === "on" ? "Alerts on for this device" : busy ? "Turning on…" : "Get alerts on this device"}
+        </button>
+      )}
+      <p className="muted small" role="status">{err ?? note[state]}</p>
+    </div>
   );
 }
 

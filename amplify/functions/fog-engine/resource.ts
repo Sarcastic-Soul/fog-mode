@@ -1,4 +1,4 @@
-import { defineFunction } from "@aws-amplify/backend";
+import { defineFunction, secret } from "@aws-amplify/backend";
 
 export const fogEngine = defineFunction({
   name: "fog-engine",
@@ -16,5 +16,7 @@ export const fogEngine = defineFunction({
     RECORD_TRAINS: "12397,12565,12309,12393,12301,12302,12313,12423,12017,12029,12011,12533,12560,12392,12394,12398,12004,12424,12310",
     // Station boards to record, e.g. "NDLS,CNB".
     RECORD_BOARDS: "NDLS,CNB",
+    // Web Push signing key (Amplify secret, in SSM). The public half is in amplify/lib/push-config.ts.
+    VAPID_PRIVATE_KEY: secret("VAPID_PRIVATE_KEY"),
   },
 });

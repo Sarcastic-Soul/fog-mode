@@ -228,3 +228,14 @@ export async function recordedRunNear(id: string, at: number): Promise<Run | nul
   const [trainNo, startDate] = id.split("_");
   return parseRun(JSON.parse(await obj.Body!.transformToString()), trainNo, startDate);
 }
+
+// ---------- web push subscriptions (per trip) ----------
+
+export async function getPushSubs<T>(tripId: string): Promise<T[]> {
+  const hit = await ddb.send(new GetCommand({ TableName: TABLE(), Key: { pk: `push:${tripId}` } }));
+  return hit.Item ? (JSON.parse(hit.Item.body) as T[]) : [];
+}
+
+export async function putPushSubs<T>(tripId: string, subs: T[], expiresAt: number) {
+  await ddb.send(new PutCommand({ TableName: TABLE(), Item: { pk: `push:${tripId}`, body: JSON.stringify(subs), expiresAt } }));
+}

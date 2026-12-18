@@ -76,6 +76,14 @@ const schema = a
       .handler(a.handler.function(fogEngine))
       .authorization((allow) => [allow.publicApiKey()]),
 
+    // Get this trip's alerts as notifications on this device (a Web Push subscription, as JSON).
+    subscribePush: a
+      .mutation()
+      .arguments({ tripId: a.string().required(), subscription: a.json().required() })
+      .returns(a.json())
+      .handler(a.handler.function(fogEngine))
+      .authorization((allow) => [allow.publicApiKey()]),
+
     // Trains we follow and the fog airports report: now, or at a recorded past time ("at", epoch ms).
     fogNow: a
       .query()

@@ -11,7 +11,8 @@ import { CreateScheduleCommand, DeleteScheduleCommand, ListSchedulesCommand, Sch
 import { PublishCommand, SNSClient, SubscribeCommand } from "@aws-sdk/client-sns";
 import { env } from "$amplify/env/fog-engine";
 import type { Schema } from "../../data/resource";
-import { cached, countHit, getBetween, getBoard, getFog, getHistory, getRun, getSchedule, getTrainInfo, recordedRunIds, recordedRunNear, type Clock } from "../../lib/source";
+import { cached, countHit, getBetween, getBoard, getFog, getHistory, getPushSubs, getRun, getSchedule, getTrainInfo, putPushSubs, recordedRunIds, recordedRunNear, type Clock } from "../../lib/source";
+import { parseSubscription, sendPush, type PushSub } from "../../lib/push";
 import { fogAhead, stationPos } from "../../lib/fog";
 import { predict, type Prediction, type Risk } from "../../lib/predict";
 import { findAlternatives, planTrip } from "../../lib/trip";
@@ -71,6 +72,8 @@ async function resolve(field: string, args: any, context: Context) {
       return stopTrip(args.id);
     case "listReplays":
       return listReplays();
+    case "subscribePush":
+      return subscribePush(String(args.tripId ?? ""), args.subscription);
     case "fogNow":
       return fogNow(args.at == null ? null : Number(args.at));
     default:
@@ -232,6 +235,48 @@ async function listReplays() {
   }));
 }
 
+// ---------------- phone / desktop notifications ----------------
+
+const SITE = "https://main.ddw1ldnllfxj1.amplifyapp.com";
+const MAX_PUSH_PER_TRIP = 5;
+
+async function subscribePush(tripId: string, raw: unknown) {
+  if (!/^[0-9a-f-]{36}$/.test(tripId)) throw new UserError("Unknown trip");
+  const sub = parseSubscription(raw);
+  if (!sub) throw new UserError("This browser's push service isn't supported");
+  if ((await countHit("push", 60)) > 30) throw new UserError("Too many requests right now. Try again in a minute.");
+  const { data: trip } = await client.models.Trip.get({ id: tripId });
+  if (!trip || trip.status !== "watching") throw new UserError("This trip isn't being watched any more");
+  const subs = (await getPushSubs<PushSub>(tripId)).filter((s) => s.endpoint !== sub.endpoint);
+  subs.push(sub);
+  await putPushSubs(tripId, subs.slice(-MAX_PUSH_PER_TRIP), trip.ttl ?? Math.floor(Date.now() / 1000) + TRIP_TTL_DAYS * 86400);
+  // A first message right away, so people see it works.
+  await sendPush([sub], {
+    title: "Fog Mode alerts are on",
+    body: `We'll tell you here if your ${trip.junctionName ?? trip.junction} connection is at risk.`,
+    url: `${SITE}/?trip=${tripId}`,
+    tag: `fog-${tripId}-on`,
+  });
+  return { ok: true };
+}
+
+async function notifyDevices(trip: Trip, p: Prediction, text: string) {
+  const subs = await getPushSubs<PushSub>(trip.id);
+  if (!subs.length) return;
+  // Line 1 of the alert says the risk; line 2 says when each train is expected.
+  const [first, second] = text.split("\n");
+  const b = nice(trip.trainBName) || trip.trainB;
+  const gone = await sendPush(subs, {
+    title: ["missed", "made", "low"].includes(p.risk)
+      ? `${riskLabel(p.risk)}: ${b} at ${nice(trip.junctionName) || trip.junction}`
+      : `${riskLabel(p.risk)}: ${Math.round(p.missChance * 100)}% chance of missing the ${b}`,
+    body: second ?? first,
+    url: `${SITE}/?trip=${trip.id}`,
+    tag: `fog-${trip.id}`,
+  });
+  if (gone.length) await putPushSubs(trip.id, subs.filter((s) => !gone.includes(s.endpoint)), trip.ttl ?? 0);
+}
+
 // ---------------- fog tonight (home page map) ----------------
 
 const FIRST_RECORDING = Date.UTC(2026, 11, 14);
@@ -364,8 +409,10 @@ async function checkTrip(tripId: string, note: string | null = null) {
     if (escalated || cleared) {
       const text = alertText(trip, p, alternatives);
       alerts.push({ at: now, risk: p.risk, text });
-      // A failed email must not stop the page from updating.
+      // A failed email or push must not stop the page from updating.
       if (trip.mode === "live") await sendAlert(trip, p, text).catch((e) => console.error("alert failed", e));
+      // Device notifications work in replays too: you asked for them on this trip.
+      await notifyDevices(trip, p, text).catch((e) => console.error("push failed", e));
     }
 
     // Each check's estimate, so the page can show how the estimate moved against NTES.
@@ -495,6 +542,10 @@ async function sendAlert(trip: Trip, p: Prediction, text: string) {
     }),
   );
 }
+
+/** "PUSHPAK EXPRESS" -> "Pushpak Express" (station codes stay upper case). */
+const nice = (name?: string | null) =>
+  (name ?? "").split(/\s+/).filter(Boolean).map((w) => (w.length <= 3 && !/[aeiou]/i.test(w) ? w : w[0] + w.slice(1).toLowerCase())).join(" ");
 
 const riskLabel = (r: Risk) =>
   ({ low: "Low risk", medium: "Connection at risk", high: "Likely to miss", missed: "Missed", made: "Made it" })[r];

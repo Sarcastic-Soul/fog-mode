@@ -172,6 +172,16 @@ export async function stopTrip(id: string) {
   return unwrap<{ id: string }>(await gql(`mutation M($id: String!) { stopTrip(id: $id) }`, { id }), "stopTrip");
 }
 
+export async function subscribePush(tripId: string, subscription: unknown) {
+  return unwrap<{ ok: boolean }>(
+    await gql(`mutation M($tripId: String!, $subscription: AWSJSON!) { subscribePush(tripId: $tripId, subscription: $subscription) }`, {
+      tripId,
+      subscription: JSON.stringify(subscription),
+    }),
+    "subscribePush",
+  );
+}
+
 export async function getTrip(id: string): Promise<Trip | null> {
   const res = await gql<{ getTrip: Trip | null }>(`query Q($id: ID!) { getTrip(id: $id) { ${TRIP_FIELDS} } }`, { id });
   if (res.errors?.length) throw new Error(res.errors.map((e) => e.message).join("; "));
