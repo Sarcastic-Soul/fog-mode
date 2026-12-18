@@ -33,7 +33,16 @@
 .r3-seg.small button svg { font-size: 15px; }
 .r3-seg-label { display: inline-flex; align-items: center; gap: 5px; padding: 0 8px 0 6px; font: 400 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); }
 .r3-short, .r3-show-sm { display: none; }
-.r3-hint { font: 400 11.5px var(--mono); color: rgba(228, 231, 227, 0.85); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.r3-hint { font: 400 11.5px var(--mono); color: rgba(228, 231, 227, 0.85); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); animation: r3-hint-out .6s var(--ease) 5s forwards; }
+@keyframes r3-hint-out { to { opacity: 0; visibility: hidden; } }
+
+/* Loaders: a spinner and one or two words. */
+.r3-loader { display: inline-flex; align-items: center; gap: 9px; font: 500 13px var(--sans); color: var(--fog); letter-spacing: 0.01em; }
+.r3-spin { font-size: 22px; color: var(--lamp-soft); animation: r3-spin .9s linear infinite; }
+@keyframes r3-spin { to { transform: rotate(360deg); } }
+/* Fade to dark while the view jumps ahead to the train and its scenery loads. */
+.r3-cut { position: absolute; inset: 0; display: grid; place-items: center; background: #141815; opacity: 0; pointer-events: none; transition: opacity .32s var(--ease); }
+.r3-cut.on { opacity: 1; }
 
 .r3-veil { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; background: #1c211e; color: var(--fog); text-align: center; padding: 24px; }
 .r3-veil p { font-size: 14px; max-width: 40ch; }
@@ -59,5 +68,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .r3-seg button, .r3-close { transition: none; }
+  .r3-seg button, .r3-close, .r3-cut { transition: none; }
+  .r3-spin { animation: none; }
 }

@@ -2,7 +2,7 @@
 // with sky, light and fog from the trip's clock and the nearest airport's visibility.
 // Loaded on demand (three.js and the scene code are a separate chunk).
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Clock, CloudFog, Drone, MapPin, Moon, Sun, SunHorizon, Train, VideoCamera, X } from "@phosphor-icons/react";
+import { CircleNotch, Clock, CloudFog, Drone, MapPin, Moon, Sun, SunHorizon, Train, VideoCamera, X } from "@phosphor-icons/react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "../ride3d.css";
 import type { FogReport, Prediction, Timeline } from "../lib/api";
@@ -77,6 +77,7 @@ export default function Ride3D({ tl, p, fog, junction, J, trainNo, trainName, no
   const [timeC, setTimeC] = useState<TimeChoice>("live");
   const [fogC, setFogC] = useState<FogChoice>("live");
   const [, setTick] = useState(0);
+  const [busy, setBusy] = useState(false);
 
   const geo = useMemo(() => {
     const path: PathPt[] = tl.a.path?.length ? tl.a.path : tl.a.stops.filter((s) => s.pos).map((s) => [s.km, s.pos![0], s.pos![1]]);
@@ -124,6 +125,7 @@ export default function Ride3D({ tl, p, fog, junction, J, trainNo, trainName, no
           setError(msg);
         },
         onReady: () => setStatus((s) => (s === "error" ? s : "ready")),
+        onBusy: setBusy,
       });
       engine.current = e;
     } catch (err) {
@@ -190,6 +192,15 @@ export default function Ride3D({ tl, p, fog, junction, J, trainNo, trainName, no
   return (
     <div className="ride3d" role="dialog" aria-modal="true" aria-label={`3D view of ${nice(trainName) || trainNo}`}>
       <div className="ride3d-map" ref={host} />
+      <div className={`r3-cut${busy && status === "ready" ? " on" : ""}`} role="status" aria-live="polite">
+        {busy && status === "ready" && (
+          <span className="r3-loader">
+            <CircleNotch weight="bold" className="r3-spin" aria-hidden />
+            Catching up
+          </span>
+        )}
+      </div>
+
 
       <div className="r3-top">
         <div className="r3-card">
@@ -258,7 +269,7 @@ export default function Ride3D({ tl, p, fog, junction, J, trainNo, trainName, no
             ))}
           </div>
         </div>
-        <p className="r3-hint">Drag to look around, scroll to zoom. Esc to close.</p>
+        {status === "ready" && <p className="r3-hint">Drag to look around · scroll to zoom</p>}
       </div>
 
       {status !== "ready" && (
@@ -271,7 +282,10 @@ export default function Ride3D({ tl, p, fog, junction, J, trainNo, trainName, no
               </button>
             </>
           ) : (
-            <p className="mono">Loading the line, the terrain and the sky…</p>
+            <span className="r3-loader">
+              <CircleNotch weight="bold" className="r3-spin" aria-hidden />
+              Loading
+            </span>
           )}
         </div>
       )}

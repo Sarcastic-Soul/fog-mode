@@ -150,10 +150,10 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName, clockN
   useEffect(() => {
     const m = map.current;
     if (!m || !ready) return;
-    (m.getSource("route-done") as GeoJSONSource).setData(line(geo.done));
-    (m.getSource("route-ahead") as GeoJSONSource).setData(line(geo.ahead));
-    (m.getSource("route-b") as GeoJSONSource).setData(line(geo.pathB.map((x) => [x[1], x[2]])));
-    (m.getSource("fog") as GeoJSONSource).setData(fogPoints(fog?.obs ?? []));
+    (m.getSource("route-done") as GeoJSONSource | undefined)?.setData(line(geo.done));
+    (m.getSource("route-ahead") as GeoJSONSource | undefined)?.setData(line(geo.ahead));
+    (m.getSource("route-b") as GeoJSONSource | undefined)?.setData(line(geo.pathB.map((x) => [x[1], x[2]])));
+    (m.getSource("fog") as GeoJSONSource | undefined)?.setData(fogPoints(fog?.obs ?? []));
 
     const place = (id: string, pos: LonLat | null, html: string, cls: string) => {
       let mk = markers.current[id];

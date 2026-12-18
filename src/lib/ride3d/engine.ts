@@ -18,7 +18,10 @@ export interface RideOptions {
   trainName: string;
   reduceMotion: boolean;
   onError: (msg: string) => void;
+  /** First view is drawn and its tiles are in. */
   onReady: () => void;
+  /** True while the view fades out to catch up with the train and waits for the new scenery. */
+  onBusy?: (busy: boolean) => void;
 }
 
 export interface TrainFix {
@@ -33,7 +36,17 @@ const TERRAIN_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}
 const BEHIND_KM = 3; // track built behind the train
 const AHEAD_KM = 5; // and ahead of it
 const REBUILD_KM = 1.2;
-const SHELLS = 20;
+// Replays run the trip clock 6-30x faster than real time. Drawn that fast the train does
+// 1,000+ km/h and the imagery can't load, so the view rides at the train's real speed and,
+// when it falls this far behind the clock (or gets this far ahead), fades out and cuts ahead.
+const LAG_KM = 12;
+const LEAD_KM = 2.5;
+const FADE_MS = 320;
+const MAX_WAIT_MS = 4500; // longest we wait for tiles after a cut
+const IMAGERY_MAXZOOM = 18; // z19 tiles near a low camera are many, slow and barely sharper
+const SMALL = typeof window !== "undefined" && window.innerWidth < 700;
+const SHELLS = SMALL ? 12 : 20; // fog layers; each one is a full-screen pass, so fewer on phones
+const SHELL_GROWTH = Math.pow(1.19, 20 / SHELLS); // same overall reach whatever the count
 const LIFT = 0.9; // the line runs on a low embankment, clear of small terrain bumps
 
 type V3 = [number, number, number];
@@ -75,6 +88,9 @@ export class RideEngine {
   private fix: TrainFix | null = null;
   private clock = { base: Date.now(), recvd: performance.now(), speed: 1 };
   private shownKm = NaN;
+  private cut: { phase: "out" | "load"; t: number } | null = null;
+  private shown = false; // first view handed over
+  private fps = 0;
   private camLocal: V3 = [0, 0, 0];
 
   private mode: CamMode = "chase";
@@ -112,13 +128,13 @@ export class RideEngine {
       this.fogScene.add(m);
     }
     this.hemi.position.set(0, 0, 1);
+    if (import.meta.env.DEV) (window as unknown as { __ride3d?: unknown }).__ride3d = this;
     this.camera.matrixAutoUpdate = false;
 
     const start = this.cl.at(Math.min(opts.junctionKm, this.cl.endKm));
     const ll = this.frame.toLngLat(start.x, start.y);
     this.map = new maplibregl.Map({
       container: opts.container,
-      style: opts.styleUrl,
       center: ll,
       zoom: 15.5,
       pitch: 70,
@@ -126,6 +142,18 @@ export class RideEngine {
       interactive: false,
       attributionControl: { compact: true, customAttribution: "Terrain: Mapzen, AWS Open Data" },
       canvasContextAttributes: { antialias: true },
+      // Phones with 3x screens would draw (and fetch for) far more than anyone can see here.
+      pixelRatio: Math.min(window.devicePixelRatio || 1, SMALL ? 1.5 : 2),
+      maxTileCacheSize: 400,
+    });
+    this.map.setStyle(opts.styleUrl, {
+      transformStyle: (_prev, next) => {
+        const sources = { ...next.sources };
+        for (const [id, src] of Object.entries(sources)) {
+          if (src.type === "raster") sources[id] = { ...src, maxzoom: Math.min(src.maxzoom ?? 22, IMAGERY_MAXZOOM) };
+        }
+        return { ...next, sources };
+      },
     });
     this.map.setCenterClampedToGround(false);
     this.loadTimer = window.setTimeout(() => {
@@ -171,6 +199,11 @@ export class RideEngine {
     return this.atmos;
   }
 
+  /** For tests: where the train is drawn, and whether the map's tiles are in. */
+  debug() {
+    return { km: this.shownKm, tiles: this.map.areTilesLoaded(), zoom: this.map.getZoom(), fps: this.fps };
+  }
+
   /** Trip clock as the view sees it (ms). */
   simNow() {
     const dt = performance.now() - this.clock.recvd;
@@ -203,9 +236,13 @@ export class RideEngine {
     }
     const firstSymbol = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
     map.addLayer(this.layer(), firstSymbol);
+    // At this low, steep camera most tiles are near the horizon; fewer, coarser ones there
+    // leave the bandwidth for the ground around the train.
+    map.setSourceTileLodParams(12, 2); // defaults 9.3 and 3: more zoom levels = coarser sooner
     this.ready = true;
     window.clearTimeout(this.loadTimer);
-    this.opts.onReady();
+    // The first view waits for its tiles too (onReady fires when they're in).
+    this.cut = { phase: "load", t: performance.now() };
     // Start with the credits folded into the (i) button; the map can't be dragged to fold them.
     this.opts.container.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
     const loop = () => {
@@ -284,18 +321,14 @@ export class RideEngine {
   private step() {
     const now = performance.now();
     const dt = Math.min(0.1, (now - this.last) / 1000);
+    this.fps += ((now - this.last > 0 ? 1000 / (now - this.last) : 60) - this.fps) * 0.05;
     this.last = now;
     const sim = this.simNow();
 
-    // Where the train should be now, and a smooth glide towards it.
-    const end = Math.min(this.cl.endKm, this.opts.junctionKm + 0.15);
-    let target = this.opts.junctionKm;
-    if (this.fix) {
-      target = this.fix.arrived ? this.opts.junctionKm + 0.15 : this.fix.km + (this.fix.kmh * Math.min(Math.max(0, sim - this.fix.at), 75_000 * this.clock.speed)) / 3_600_000;
-    }
-    target = Math.max(this.cl.startKm, Math.min(end, target));
-    if (!Number.isFinite(this.shownKm) || Math.abs(target - this.shownKm) > 4) this.shownKm = target;
-    else this.shownKm += (target - this.shownKm) * (1 - Math.exp(-dt / 0.8));
+    const target = this.tripKm(sim);
+    if (!Number.isFinite(this.shownKm)) this.shownKm = target;
+    if (this.cut) this.runCut(now, target);
+    else this.ride(dt, target, now);
 
     if (!Number.isFinite(this.builtAt) || Math.abs(this.shownKm - this.builtAt) > REBUILD_KM) this.rebuild();
     else if (now - this.lastProbe > 1500) this.probe(now);
@@ -304,6 +337,69 @@ export class RideEngine {
     this.applyAtmosphere(sim);
     this.moveCamera(dt);
     this.map.triggerRepaint();
+  }
+
+  /** Where the trip clock puts the train's head (km), within the drawn line. */
+  private tripKm(sim: number) {
+    const end = Math.min(this.cl.endKm, this.opts.junctionKm + 0.15);
+    let k = this.opts.junctionKm;
+    if (this.fix) {
+      k = this.fix.arrived ? this.opts.junctionKm + 0.15 : this.fix.km + (this.fix.kmh * Math.min(Math.max(0, sim - this.fix.at), 75_000 * this.clock.speed)) / 3_600_000;
+    }
+    return Math.max(this.cl.startKm, Math.min(end, k));
+  }
+
+  /** Move at the train's real speed; a little faster when behind, slower when ahead. */
+  private ride(dt: number, target: number, now: number) {
+    const gap = target - this.shownKm;
+    if (gap > LAG_KM || gap < -LEAD_KM) {
+      this.startCut(now);
+      return;
+    }
+    const moving = this.fix && !this.fix.arrived;
+    let kmh: number;
+    if (moving) {
+      kmh = this.fix!.kmh;
+      if (gap > 0) kmh *= 1 + 0.5 * Math.min(1, gap / LAG_KM); // up to 1.5x when far behind
+      else kmh *= Math.max(0, 1 + gap / 1.2); // ahead of the clock: ease off, stop 1.2 km ahead
+    } else {
+      kmh = Math.min(60, (Math.abs(gap) * 3600) / 6); // pull into the station and stop
+    }
+    const stepKm = (kmh * dt) / 3600;
+    this.shownKm += moving ? stepKm : Math.sign(gap) * Math.min(Math.abs(gap), stepKm);
+    this.shownKm = Math.min(this.shownKm, Math.min(this.cl.endKm, this.opts.junctionKm + 0.15));
+  }
+
+  private startCut(now: number) {
+    if (this.mode === "junction" && this.modeT >= 1) {
+      // The camera is parked at the station, not on the train: just move the train, no fade.
+      this.shownKm = this.tripKm(this.simNow());
+      this.rebuild();
+      return;
+    }
+    this.cut = { phase: "out", t: now };
+    this.opts.onBusy?.(true);
+  }
+
+  /** Fade out, jump to where the clock says, wait for the ground there to load, fade back in. */
+  private runCut(now: number, target: number) {
+    const c = this.cut!;
+    if (c.phase === "out") {
+      if (now - c.t < (this.opts.reduceMotion ? 0 : FADE_MS)) return;
+      this.shownKm = target;
+      this.rebuild();
+      this.cut = { phase: "load", t: now };
+      return;
+    }
+    const waited = now - c.t;
+    if ((waited > 500 && this.map.areTilesLoaded()) || waited > MAX_WAIT_MS) {
+      this.cut = null;
+      if (this.shown) this.opts.onBusy?.(false);
+      else {
+        this.shown = true;
+        this.opts.onReady();
+      }
+    }
   }
 
   /** Ground height: a cached profile along the line (so track and train agree), live lookups elsewhere. */
@@ -477,7 +573,7 @@ export class RideEngine {
     const F = (r: number) => a.fogMax * (1 - Math.exp(-(r * k) * (r * k)));
     let prev = 0;
     this.shells.forEach((m, i) => {
-      const r = (0.22 / k) * Math.pow(1.19, i);
+      const r = (0.22 / k) * Math.pow(SHELL_GROWTH, i);
       const f = F(r);
       m.scale.setScalar(r);
       m.material.color.set(a.fogColor);

@@ -142,8 +142,8 @@ export default function FogBoard() {
   useEffect(() => {
     const m = map.current;
     if (!m || !ready || !board) return;
-    (m.getSource("fog") as GeoJSONSource).setData(fogPoints(board.obs));
-    (m.getSource("paths") as GeoJSONSource).setData({
+    (m.getSource("fog") as GeoJSONSource | undefined)?.setData(fogPoints(board.obs));
+    (m.getSource("paths") as GeoJSONSource | undefined)?.setData({
       type: "FeatureCollection",
       features: board.trains.map((t) => ({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: t.path } })),
     });
@@ -170,7 +170,7 @@ export default function FogBoard() {
         properties: { delay: delayOf(t) },
         geometry: { type: "Point" as const, coordinates: [from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f] },
       }));
-      (m.getSource("trains") as GeoJSONSource).setData({ type: "FeatureCollection", features: feats });
+      (m.getSource("trains") as GeoJSONSource | undefined)?.setData({ type: "FeatureCollection", features: feats });
     };
     if (anim.current) cancelAnimationFrame(anim.current);
     if (reduce) draw(1);
