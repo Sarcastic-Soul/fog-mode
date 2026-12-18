@@ -2,6 +2,7 @@ import { defineBackend } from "@aws-amplify/backend";
 import { Duration, RemovalPolicy, Stack } from "aws-cdk-lib";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as iam from "aws-cdk-lib/aws-iam";
+import * as location from "aws-cdk-lib/aws-location";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import * as sns from "aws-cdk-lib/aws-sns";
 import { data } from "./data/resource";
@@ -22,12 +23,13 @@ const cache = new dynamodb.Table(stack, "NtesCache", {
 });
 cache.grantReadWriteData(fn);
 
-// Raw NTES recordings for replay mode. Private.
+// Raw NTES and airport-weather recordings for replay mode. Private. Kept a year so the
+// replays still work while the hackathon is judged.
 const recordings = new s3.Bucket(stack, "Recordings", {
   blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
   enforceSSL: true,
   encryption: s3.BucketEncryption.S3_MANAGED,
-  lifecycleRules: [{ expiration: Duration.days(30) }],
+  lifecycleRules: [{ expiration: Duration.days(365) }],
   removalPolicy: RemovalPolicy.DESTROY,
   autoDeleteObjects: true,
 });
@@ -78,3 +80,16 @@ backend.fogEngine.addEnvironment("CACHE_TABLE", cache.tableName);
 backend.fogEngine.addEnvironment("REC_BUCKET", recordings.bucketName);
 backend.fogEngine.addEnvironment("ALERT_TOPIC_ARN", topic.topicArn);
 backend.fogEngine.addEnvironment("SCHEDULER_ROLE_ARN", schedulerRole.roleArn);
+
+// Map tiles for the fog map (Amazon Location Service). The key is public by design, so it
+// can only fetch map tiles, only from this site's pages. Value: `aws location describe-key`.
+new location.CfnAPIKey(stack, "MapKey", {
+  keyName: "fog-mode-map",
+  description: "Fog Mode map tiles (browser)",
+  noExpiry: true,
+  restrictions: {
+    allowActions: ["geo-maps:GetTile", "geo-maps:GetStaticMap"],
+    allowResources: [`arn:aws:geo-maps:${stack.region}::provider/default`],
+    allowReferers: ["https://main.ddw1ldnllfxj1.amplifyapp.com/*", "http://localhost:5173/*", "http://localhost:4173/*"],
+  },
+});

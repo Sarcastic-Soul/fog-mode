@@ -108,3 +108,24 @@ For up to four runs, the stop the train reached last, about 3 hours before it ar
 - **Runs still going when recording stopped** only count for the stops they had reached.
 - **Actual times are NTES's own reports** (to the minute), so they carry NTES's rounding and any late updates.
 - **Nothing was tuned.** The model was not changed after seeing these results.
+
+## Does real fog data make the estimate better? (Not yet.)
+
+Fog Mode shows the fog that airports along the route report (METAR visibility from
+aviationweather.gov). We tested whether adding it to the estimate helps, with
+[`scripts/fog-factor.mts`](../scripts/fog-factor.mts): one extra term, *k* minutes per km of route
+ahead where the nearest airport (within 90 km) reports under 1 km visibility, checked with
+leave-one-run-out cross-validation on 1,846 points from 15 runs (17–18 Dec 2026).
+
+| | Points | Fog Mode | Fog Mode + fog term | NTES |
+|---|---|---|---|---|
+| All | 1846 | 25.5 min | 24.3 min | 53.6 min |
+| 3–6 h before arrival | 576 | 19.5 min | 20.5 min | 48.0 min |
+| Train already 30+ min late | 651 | 17.7 min | 20.3 min | 77.2 min |
+| Fog on the route ahead | 473 | 31.5 min | 26.9 min | 66.2 min |
+
+The overall gain (1.2 min) is within noise: across runs its 95% range is −1.1 to +4.5 min. It makes
+things worse for trains that are already late, which are the ones that put connections at risk, and
+a control using only distance ahead (no weather) did slightly better. So the estimate does **not** use
+fog yet. The map shows it, because people want to know where the fog is. With more nights of
+recordings this is the first thing to test again.

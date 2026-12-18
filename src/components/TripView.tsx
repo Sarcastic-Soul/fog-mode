@@ -1,4 +1,4 @@
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
 import {
@@ -7,15 +7,20 @@ import {
   watchTripUpdates,
   type AlertLog,
   type Alternative,
+  type FogReport,
   type Prediction,
   type Timeline,
   type Trip,
 } from "../lib/api";
-import { clock, dayLabel, duration, json, MIN, nice, weekday } from "../lib/format";
+import { clock, dayLabel, duration, json, MIN, nice, shortName, weekday } from "../lib/format";
 import { go } from "../App";
 import TimeStrip from "./TimeStrip";
 import Journey from "./Journey";
 import EstimateChart, { type TrackPoint } from "./EstimateChart";
+
+// The map pulls in MapLibre (big), so it loads only on the trip page, after the rest.
+const FogMap = lazy(() => import("./FogMap"));
+const hasMapKey = Boolean(import.meta.env.VITE_MAP_KEY);
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -96,6 +101,7 @@ function TripView({ id }: { id: string }) {
   const tl = useMemo(() => json<Timeline>(trip?.timeline), [trip?.timeline]);
   const alerts = useMemo(() => json<AlertLog[]>(trip?.alerts) ?? [], [trip?.alerts]);
   const track = useMemo(() => json<TrackPoint[]>(trip?.track) ?? [], [trip?.track]);
+  const fog = useMemo(() => json<FogReport>(trip?.fog), [trip?.fog]);
 
   if (error)
     return (
@@ -207,6 +213,12 @@ function TripView({ id }: { id: string }) {
 
       {trip.message && !(p && ["missed", "made"].includes(p.risk) && !trip.message.startsWith("Could not")) && (
         <p className={`notice${trip.message.startsWith("Could not") ? " error" : ""}`}>{trip.message}</p>
+      )}
+
+      {tl && hasMapKey && (
+        <Suspense fallback={<div className="fogmap" aria-hidden />}>
+          <FogMap tl={tl} fog={fog} p={p} junction={trip.junction} A={A} B={B} J={J} destName={nice(trip.destinationName) || null} />
+        </Suspense>
       )}
 
       {p && <TimeStrip p={p} trainA={A} trainB={B} junction={J} now={now} />}
@@ -420,16 +432,6 @@ function headline(p: Prediction | null, A: string, B: string, J: string) {
         em: p.slackMin >= 0 ? `About ${duration(p.slackMin)} to spare.` : "",
       };
   }
-}
-
-/** "HWH RAJDHANI" → "Rajdhani", "PUSHPAK EXPRESS" → "Pushpak". Short names read better in sentences. */
-function shortName(name: string | null | undefined, no: string) {
-  if (!name) return no;
-  const full = nice(name);
-  const words = full.split(" ").filter((w) => !/^(Express|Mail|SF|Superfast|Special|Passenger)$/i.test(w));
-  // Drop leading station codes ("HWH", "NDLS-DDN") while a real word remains.
-  while (words.length > 1 && /^[A-Z][A-Z-]*$/.test(words[0]) && words.slice(1).some((w) => /[a-z]/.test(w))) words.shift();
-  return words.length ? words.join(" ") : full;
 }
 
 /** Replay time shown on the page. Runs locally so it ticks each second, but never strays far from the server's clock. */

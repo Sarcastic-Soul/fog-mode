@@ -1,10 +1,14 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { CircleNotch, Play } from "@phosphor-icons/react";
 import { listReplays, watchTrip, type Replay } from "../lib/api";
 import { go } from "../App";
 import TripForm from "./TripForm";
 import Accuracy from "./Accuracy";
+
+// The map pulls in MapLibre (big), so it loads after the rest of the page.
+const FogBoard = lazy(() => import("./FogBoard"));
+const hasMapKey = Boolean(import.meta.env.VITE_MAP_KEY);
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -36,6 +40,12 @@ export default function Home() {
           trains that still get you there.
         </motion.p>
       </section>
+
+      {hasMapKey && (
+        <Suspense fallback={<div className="board" aria-hidden />}>
+          <FogBoard />
+        </Suspense>
+      )}
 
       <section className="home-grid">
         <motion.div {...fade(2)}>
@@ -80,7 +90,7 @@ export default function Home() {
         </ol>
         <p className="stack">
           Runs on AWS: <span>Lambda</span> <span>EventBridge Scheduler</span> <span>DynamoDB</span> <span>S3</span> <span>SNS</span>{" "}
-          <span>AppSync</span> <span>Amplify</span>
+          <span>AppSync</span> <span>Amplify</span> <span>Amazon Location Service</span>
         </p>
       </section>
 

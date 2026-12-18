@@ -74,3 +74,14 @@ export function json<T>(v: unknown): T | null {
     return null;
   }
 }
+
+/** "HWH RAJDHANI" → "Rajdhani", "PUSHPAK EXPRESS" → "Pushpak". Short names read better in sentences. */
+export function shortName(name: string | null | undefined, no: string) {
+  if (!name) return no;
+  const full = nice(name);
+  const words = full.split(" ").filter((w) => !/^(Express|Mail|SF|Superfast|Special|Passenger)$/i.test(w));
+  // Drop leading station codes ("HWH", "NDLS-DDN") while a real word remains.
+  while (words.length > 1 && /^[A-Z][A-Z-]*$/.test(words[0]) && words.slice(1).some((w) => /[a-z]/.test(w))) words.shift();
+  return words.length ? words.join(" ") : full;
+}
+

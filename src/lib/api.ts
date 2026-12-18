@@ -62,6 +62,7 @@ export interface TimelineStop {
   arrived: boolean;
   departed: boolean;
   platform: string | null;
+  pos?: [number, number] | null; // [lon, lat]
 }
 
 export interface RunSummary {
@@ -75,11 +76,39 @@ export interface RunSummary {
   delayNow: number;
   notice: string | null;
   stops: TimelineStop[];
+  /** Every station on the route with coordinates, as [km, lon, lat] (A: up to the junction; B: junction to destination). */
+  path?: [number, number, number][];
 }
 
 export interface Timeline {
   a: RunSummary;
   b: RunSummary;
+}
+
+export type FogLevel = "dense" | "fog" | "mist" | "clear";
+
+export interface FogObs {
+  id: string;
+  place: string;
+  lon: number;
+  lat: number;
+  at: number;
+  visM: number;
+  wx: string | null;
+}
+
+export interface FogAhead {
+  points: { km: number; visM: number; airport: string; place: string; distKm: number }[];
+  kmInFog: number;
+  worst: { visM: number; place: string; level: FogLevel; at: number } | null;
+}
+
+/** Airport fog reports at the trip's time (see amplify/lib/fog.ts). */
+export interface FogReport {
+  at: number;
+  obs: FogObs[];
+  aheadA: FogAhead;
+  aheadB: FogAhead | null;
 }
 
 export interface AlertLog {
@@ -152,4 +181,27 @@ export function watchTripUpdates(id: string, onTrip: (t: Trip) => void, onError:
     error: onError,
   });
   return () => sub.unsubscribe();
+}
+
+export interface BoardTrain {
+  trainNo: string;
+  trainName: string;
+  delayNow: number | null;
+  lastStation: string | null;
+  from: string | null;
+  to: string | null;
+  pos: [number, number];
+  path: [number, number][];
+}
+
+/** Trains we follow that are running, with the fog airports report, now or at a recorded time. */
+export interface FogBoard {
+  at: number;
+  live: boolean;
+  obs: FogObs[];
+  trains: BoardTrain[];
+}
+
+export async function fogNow(at?: number) {
+  return unwrap<FogBoard>(await client.queries.fogNow(at == null ? {} : { at }));
 }

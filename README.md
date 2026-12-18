@@ -16,7 +16,8 @@ Many long trips in India need a change of train. When the first train is late, y
 2. Fog Mode follows the first train live and estimates when it will **really** reach the junction, as a time range.
 3. It shows the **chance you miss** the second train, in plain words, with the reasons ("losing time today", "lost 21 min on this stretch on its last 3 runs").
 4. If the risk goes up, it **emails you**, and lists **other trains** from the junction that still get you to your destination.
-5. **Replay mode** plays back real fog nights recorded from NTES at 6–30× speed, so anyone can see it work at any time of day.
+5. **A 3D fog map.** The first train's real track, where it is now, the junction, the second train's route on, and the fog that airports along the way are reporting (visibility in metres). The home page shows every train Fog Mode follows under tonight's fog, or a recorded fog night you can play through.
+6. **Replay mode** plays back real fog nights recorded from NTES at 6–30× speed, so anyone can see it work at any time of day.
 
 ## Does it work? An honest backtest
 
@@ -38,6 +39,8 @@ Two examples from the data:
 - 12423 Dibrugarh Rajdhani, at 06:10, about 3 hours out of Rangiya: NTES said 07:58, Fog Mode 09:17. It arrived at **09:07**.
 - 12565 Bihar Sampark Kranti into New Delhi, at 02:40: NTES said 05:05, Fog Mode 06:32. It arrived at **05:42**. Fog Mode was too pessimistic here, because the train had lost most of its time early on and then held steady.
 
+Real fog data is on the map, but it is **not** in the estimate: we tested adding it (airport visibility on the route ahead) and it didn't help out of sample, and it made things worse for trains already running late. Details in [docs/accuracy.md](docs/accuracy.md#does-real-fog-data-make-the-estimate-better-not-yet).
+
 Limits, stated plainly: this is about 10 hours of recordings from one fairly mild fog night, so points from the same run are linked. In the last hour NTES is as good or slightly better. Full method and caveats: [docs/accuracy.md](docs/accuracy.md).
 
 ## How the estimate works
@@ -54,6 +57,7 @@ If neither is available it falls back to NTES's own estimate. The spread (σ) gr
 ```mermaid
 flowchart LR
   U[Browser] -->|static site| H[Amplify Hosting]
+  U -->|map tiles, key locked to the site| M[Amazon Location Service]
   U -->|GraphQL + live updates| A[AWS AppSync]
   A -->|resolvers| L[Lambda: fog-engine]
   A <-->|Trip records| T[(DynamoDB: Trip)]
@@ -61,9 +65,10 @@ flowchart LR
   S -->|every 10 min, or 1 min in replay| L
   L -->|writes Trip, AppSync pushes it to the page| A
   L <--> C[(DynamoDB: NTES cache, TTL)]
-  L -->|every response recorded| R[(S3: recordings, 30-day expiry)]
+  L -->|every response recorded| R[(S3: recordings, 1-year expiry)]
   L -->|alert emails, filtered per trip| N[SNS]
   L -->|HTTPS| X[NTES, Indian Railways]
+  L -->|HTTPS, every 10 min| W[Airport fog reports, METAR]
 ```
 
 | AWS service | What it does here |
@@ -73,7 +78,8 @@ flowchart LR
 | **Lambda** | One function, `fog-engine`: API resolvers, the per-trip check, and the recorder |
 | **EventBridge Scheduler** | One schedule per watched trip, created at runtime. It deletes itself when the trip ends. A second schedule runs the recorder every 10 min |
 | **DynamoDB** | Trip records (with TTL) and a short cache of NTES responses (TTL), so we stay gentle with NTES |
-| **S3** | Every NTES response, saved for replay mode and the backtest. Private, 30-day expiry |
+| **S3** | Every NTES response and airport fog report, saved for replay mode and the backtest. Private, 1-year expiry |
+| **Amazon Location Service** | Map tiles for the 3D fog maps (Monochrome style). The browser key can only fetch tiles, only from this site |
 | **SNS** | Email alerts. One topic, with each subscription filtered to its own trip id |
 | **IAM, CloudWatch Logs, CloudFormation** | Least-privilege roles (PassRole limited to the Scheduler role), 1-month log retention, everything deployed as one stack |
 
@@ -85,7 +91,8 @@ Nothing runs when nobody is watching, apart from the small recorder. Cost so far
 
 ```bash
 npm install
-npx ampx sandbox --once --profile <aws-profile>   # deploys the backend, writes amplify_outputs.json
+AWS_REGION=ap-south-1 npx ampx sandbox --once --profile <aws-profile>   # deploys the backend, writes amplify_outputs.json
+scripts/map-key.sh                                # writes the map key to .env.local
 npm run dev                                       # http://localhost:5173
 npm test                                          # model, parsing and planning tests
 AMPLIFY_APP_ID=<id> scripts/deploy-web.sh         # build and upload the site to Amplify Hosting
@@ -104,6 +111,8 @@ All the code was written from Dec 17, 2026 onwards (see the git history). Before
 ## Data source and credits
 
 - Train data comes from **NTES** (enquiry.indianrail.gov.in), the public Indian Railways running-status service, through the same endpoint its Android app uses. The request format is ported from [x64vbhv/ntes-client](https://github.com/x64vbhv/ntes-client) (MIT). This is not an official API. Fog Mode keeps its calls low (caching, one call at a time), and replay mode works without NTES at all.
+- Fog: airport weather reports (METAR) from [aviationweather.gov](https://aviationweather.gov/data/api/) (NOAA). A weather model was no use for fog: at 04:30 on 18 Dec, Open-Meteo said 5.4 km visibility at Lucknow airport while the airport itself reported 50 m.
+- Station coordinates: [datameet/railways](https://github.com/datameet/railways) (CC0). Map tiles: Amazon Location Service.
 - Fonts: Instrument Serif, Geist and Geist Mono (Google Fonts, OFL). Icons: Phosphor.
 - Estimates, not promises. Always check the station announcements.
 

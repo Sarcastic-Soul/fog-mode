@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { encodePayload, decodePayload } from "./ntes";
 import { parseBetween, parseBoard, parseRun, parseSchedule, parseTrainInfo } from "./parse";
 import { predict } from "./predict";
+import { fogAhead, latestAt, parseMetars, stationPos, visibilityM } from "./fog";
 import { findAlternatives, planTrip } from "./trip";
 import { fmtClock, ist, parseClockNear, parseDayMonTime, parseDelay, MIN } from "./time";
 
@@ -135,5 +136,37 @@ describe("prediction", () => {
     });
     expect(alts.length).toBeGreaterThan(0);
     for (const a of alts) expect(a.expDep).toBeGreaterThanOrEqual(p.a.predEta + p.transferMin * MIN);
+  });
+});
+
+describe("fog", () => {
+  const metars = JSON.parse(readFileSync("fixtures/metar/2026-12-15_18.json", "utf8"));
+  it("reads visibility in metres from the METAR text", () => {
+    expect(visibilityM({ icaoId: "VILK", lat: 0, lon: 0, rawOb: "METAR VILK 172300Z VRB02KT 0050 R27/0150 FG VV/// 08/08 Q1015" })).toBe(50);
+    expect(visibilityM({ icaoId: "VIGR", lat: 0, lon: 0, rawOb: "METAR VIGR 180230Z 00000KT 900 FG SKC 07/07 Q1019 NOSIG" })).toBe(900);
+    expect(visibilityM({ icaoId: "VIJU", lat: 0, lon: 0, rawOb: "METAR VIJU 180830Z 32003KT 3000S HZ BKN090 17/07 Q1018" })).toBe(3000);
+    expect(visibilityM({ icaoId: "X", lat: 0, lon: 0, rawOb: "METAR X 180830Z 32003KT CAVOK 17/07 Q1018" })).toBe(10000);
+    expect(visibilityM({ icaoId: "X", lat: 0, lon: 0, visib: "10+" })).toBe(10000);
+  });
+  it("takes the latest report per airport at a time", () => {
+    const obs = latestAt(parseMetars(metars), ist(2026, 11, 18, 4, 40));
+    const lko = obs.find((o) => o.id === "VILK")!;
+    expect(lko.place).toBe("Lucknow");
+    expect(lko.visM).toBe(50);
+    expect(lko.wx).toBe("FG");
+    expect(obs.every((o) => o.at <= ist(2026, 11, 18, 4, 40))).toBe(true);
+  });
+  it("finds fog on the route ahead", () => {
+    const obs = latestAt(parseMetars(metars), ist(2026, 11, 18, 4, 40));
+    // New Delhi -> Kanpur on the Rajdhani, checked every 20 km: Delhi in mist, dense fog near Kanpur (Lucknow airport).
+    const run = parseRun(fx("live_12302"), "12302", "17-Dec-2026");
+    const jKm = run.stops.find((s) => s.code === "CNB")!.km;
+    const f = fogAhead(run.stops, 0, jKm, obs);
+    expect(f.points.length).toBeGreaterThan(10);
+    expect(f.worst?.place).toBe("Lucknow");
+    expect(f.worst?.level).toBe("dense");
+    expect(f.kmInFog).toBeGreaterThan(0);
+    expect(stationPos("NDLS")).not.toBeNull();
+    expect(stationPos("PRYJ")).not.toBeNull();
   });
 });

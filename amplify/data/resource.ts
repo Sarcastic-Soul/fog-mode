@@ -35,6 +35,8 @@ const schema = a
         message: a.string(),
         // Each check's estimate, for the "how the estimate moved" chart: [{at, fog, ntes, risk, chance}].
         track: a.json(),
+        // Airport fog reports at the trip's time, and fog on the route ahead (see amplify/lib/fog.ts).
+        fog: a.json(),
         // Actual arrival of train A at the junction, once known (epoch ms).
         actualArrival: a.float(),
         ttl: a.integer(), // epoch seconds; DynamoDB deletes the trip after this
@@ -70,6 +72,14 @@ const schema = a
     stopTrip: a
       .mutation()
       .arguments({ id: a.string().required() })
+      .returns(a.json())
+      .handler(a.handler.function(fogEngine))
+      .authorization((allow) => [allow.publicApiKey()]),
+
+    // Trains we follow and the fog airports report: now, or at a recorded past time ("at", epoch ms).
+    fogNow: a
+      .query()
+      .arguments({ at: a.float() })
       .returns(a.json())
       .handler(a.handler.function(fogEngine))
       .authorization((allow) => [allow.publicApiKey()]),

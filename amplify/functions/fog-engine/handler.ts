@@ -11,7 +11,8 @@ import { CreateScheduleCommand, DeleteScheduleCommand, ListSchedulesCommand, Sch
 import { PublishCommand, SNSClient, SubscribeCommand } from "@aws-sdk/client-sns";
 import { env } from "$amplify/env/fog-engine";
 import type { Schema } from "../../data/resource";
-import { countHit, getBetween, getBoard, getHistory, getRun, getSchedule, getTrainInfo, type Clock } from "../../lib/source";
+import { cached, countHit, getBetween, getBoard, getFog, getHistory, getRun, getSchedule, getTrainInfo, recordedRunIds, recordedRunNear, type Clock } from "../../lib/source";
+import { fogAhead, stationPos } from "../../lib/fog";
 import { predict, type Prediction, type Risk } from "../../lib/predict";
 import { findAlternatives, planTrip } from "../../lib/trip";
 import { MIN, fmtClock, fmtDuration, formatNtesDate, parseNtesDate } from "../../lib/time";
@@ -70,6 +71,8 @@ async function resolve(field: string, args: any, context: Context) {
       return stopTrip(args.id);
     case "listReplays":
       return listReplays();
+    case "fogNow":
+      return fogNow(args.at == null ? null : Number(args.at));
     default:
       throw new Error(`unknown field ${field}`);
   }
@@ -229,6 +232,82 @@ async function listReplays() {
   }));
 }
 
+// ---------------- fog tonight (home page map) ----------------
+
+const FIRST_RECORDING = Date.UTC(2026, 11, 14);
+
+/**
+ * The trains we follow that are running, where they are and how late, with the fog the
+ * airports report. Live, or at a past time from the recordings. Cached: 5 min live, 30 days past.
+ */
+async function fogNow(atArg: number | null) {
+  const past = atArg != null;
+  if (past && !(Number.isFinite(atArg) && atArg >= FIRST_RECORDING && atArg <= Date.now() - 10 * MIN))
+    throw new UserError("Pick a time from the recordings");
+  const at = past ? Math.floor(atArg! / (10 * MIN)) * 10 * MIN : Date.now();
+  if ((await countHit("fognow", 60)) > MAX_LOOKUPS_PER_MIN) throw new UserError("Too many requests right now. Try again in a minute.");
+  return cached(past ? `fognow:${at}` : "fognow:live", past ? 30 * 24 * 3600 : 5 * 60, async () => {
+    const clock: Clock = past ? { replayAt: at } : {};
+    const obs = await getFog(clock).catch((e) => {
+      console.error("fogNow fog failed", e);
+      return [];
+    });
+    const runs: Run[] = [];
+    if (past) {
+      const ids = await recordedRunIds();
+      for (const id of ids) {
+        const r = await recordedRunNear(id, at).catch(() => null);
+        if (r?.state === "running") runs.push(r);
+      }
+    } else {
+      const trains = (process.env.RECORD_TRAINS ?? "").split(",").map((t) => t.trim()).filter(Boolean);
+      for (const t of trains) {
+        try {
+          const info = await getTrainInfo(t);
+          for (const x of info.runs.filter((y) => y.state === "running")) {
+            const r = await getRun(t, x.startDate);
+            if (r.state === "running") runs.push(r);
+          }
+        } catch (e) {
+          console.error("fogNow train failed", t, e);
+        }
+      }
+    }
+    const trains = runs.map((r) => {
+      const path = routePath(r);
+      const lastKm = r.lastStation != null ? r.kmByCode[r.lastStation] ?? null : null;
+      const here = lastKm != null ? atKm(path, lastKm) : null;
+      // Every few stations is plenty for a country-wide map.
+      const step = Math.max(1, Math.ceil(path.length / 70));
+      return {
+        trainNo: r.trainNo,
+        trainName: r.trainName,
+        delayNow: r.delayNow,
+        lastStation: r.stops.find((s) => s.code === r.lastStation)?.name ?? r.lastStation,
+        from: r.stops[0]?.name ?? null,
+        to: r.stops[r.stops.length - 1]?.name ?? null,
+        pos: here,
+        path: path.filter((_, i) => i % step === 0 || i === path.length - 1).map((p) => [p[1], p[2]]),
+      };
+    });
+    return { at, live: !past, obs, trains: trains.filter((t) => t.pos) };
+  });
+}
+
+function atKm(path: [number, number, number][], km: number): [number, number] | null {
+  if (!path.length) return null;
+  for (let i = 1; i < path.length; i++) {
+    const [k1, x1, y1] = path[i - 1];
+    const [k2, x2, y2] = path[i];
+    if (km <= k2) {
+      const f = k2 === k1 ? 0 : Math.max(0, (km - k1) / (k2 - k1));
+      return [x1 + (x2 - x1) * f, y1 + (y2 - y1) * f];
+    }
+  }
+  const l = path[path.length - 1];
+  return [l[1], l[2]];
+}
+
 // ---------------- the check ----------------
 
 async function checkTrip(tripId: string, note: string | null = null) {
@@ -270,6 +349,12 @@ async function checkTrip(tripId: string, note: string | null = null) {
       }
     }
 
+    // Real fog on the way, from airport weather reports. Nice to have: never breaks a check.
+    const fog = await fogReport(runA, runB, trip, p, clock).catch((e) => {
+      console.error("fog failed", e);
+      return null;
+    });
+
     // Alert when the risk goes up past anything already sent, and once more if it clears after a warning.
     const alerts: any[] = parseJson(trip.alerts) ?? [];
     const maxAlerted = alerts.reduce((m, a) => Math.max(m, RISK_ORDER[a.risk] ?? 0), 0);
@@ -304,11 +389,12 @@ async function checkTrip(tripId: string, note: string | null = null) {
       missChance: p.missChance,
       prediction: JSON.stringify(p),
       alternatives: JSON.stringify(alternatives),
-      timeline: JSON.stringify(timeline(runA, runB, trip.junction)),
+      timeline: JSON.stringify(timeline(runA, runB, trip.junction, trip.destination ?? null)),
       alerts: JSON.stringify(alerts),
       lastChecked: Date.now(),
       clockNow: now,
       track: JSON.stringify(track),
+      fog: fog ? JSON.stringify(fog) : trip.fog ?? null,
       actualArrival: p.a.arrived ? p.a.predEta : trip.actualArrival ?? null,
       status: done ? "done" : "watching",
       message: done ? doneMessage(p) : note,
@@ -325,8 +411,24 @@ async function checkTrip(tripId: string, note: string | null = null) {
   }
 }
 
-function timeline(runA: Run, runB: Run, junction: string) {
-  const compact = (r: Run) => ({
+/** Every station on the route (halts and ones it runs through) with coordinates: [km, lon, lat], by km. */
+function routePath(r: Run, fromKm = -Infinity, toKm = Infinity): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  for (const [code, km] of Object.entries(r.kmByCode)) {
+    const pos = stationPos(code);
+    if (pos && km >= fromKm && km <= toKm) out.push([km, pos[0], pos[1]]);
+  }
+  return out.sort((a, b) => a[0] - b[0]);
+}
+
+const allStations = (r: Run) => Object.entries(r.kmByCode).map(([code, km]) => ({ code, km }));
+
+function timeline(runA: Run, runB: Run, junction: string, destination: string | null) {
+  const kmOf = (r: Run, code: string | null) => (code ? r.stops.find((s) => s.code === code)?.km ?? null : null);
+  const jKmA = kmOf(runA, junction) ?? Infinity;
+  const jKmB = kmOf(runB, junction) ?? -Infinity;
+  const destKmB = kmOf(runB, destination) ?? Infinity;
+  const compact = (r: Run, path: [number, number, number][]) => ({
     trainNo: r.trainNo,
     trainName: r.trainName,
     state: r.state,
@@ -349,11 +451,24 @@ function timeline(runA: Run, runB: Run, junction: string) {
       arrived: s.arrived,
       departed: s.departed,
       platform: s.platform,
+      pos: stationPos(s.code),
     })),
+    path,
   });
-  const a = compact(runA);
+  const a = compact(runA, routePath(runA, 0, jKmA));
   const jIdx = a.stops.findIndex((s) => s.code === junction);
-  return { a: { ...a, stops: a.stops.slice(0, jIdx + 1) }, b: compact(runB) };
+  return { a: { ...a, stops: a.stops.slice(0, jIdx + 1) }, b: compact(runB, routePath(runB, jKmB, destKmB)) };
+}
+
+async function fogReport(runA: Run, runB: Run, trip: Trip, p: Prediction, clock: Clock) {
+  const obs = await getFog(clock);
+  if (!obs.length) return null;
+  const jKmA = runA.stops.find((s) => s.code === trip.junction)?.km ?? 0;
+  const aheadA = fogAhead(allStations(runA), Math.max(0, jKmA - p.a.kmLeft), jKmA, obs);
+  const jKmB = runB.stops.find((s) => s.code === trip.junction)?.km ?? 0;
+  const destKmB = trip.destination ? runB.stops.find((s) => s.code === trip.destination)?.km ?? null : null;
+  const aheadB = destKmB != null ? fogAhead(allStations(runB), jKmB, destKmB, obs) : null;
+  return { at: clock.replayAt ?? Date.now(), obs, aheadA, aheadB };
 }
 
 function alertText(trip: Trip, p: Prediction, alts: ReturnType<typeof findAlternatives> | null): string {
@@ -409,6 +524,7 @@ async function recordWatchlist() {
     }
   }
   for (const b of boards) await getBoard(b).catch((e) => console.error("record board failed", b, e));
+  await getFog().catch((e) => console.error("record fog failed", e));
   return { trains: trains.length, boards: boards.length };
 }
 

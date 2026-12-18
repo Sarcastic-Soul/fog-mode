@@ -7,6 +7,7 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ntes } from "./ntes";
+import { FOG_AIRPORTS, latestAt, parseMetars, type FogObs, type RawMetar } from "./fog";
 import { parseNtesDate } from "./time";
 import {
   parseBetween,
@@ -28,7 +29,7 @@ const BUCKET = () => process.env.REC_BUCKET!;
 const HOUR = 3600;
 const FOREVER = 30 * 24 * HOUR;
 
-async function cached<T>(key: string, ttlSec: number, load: () => Promise<T>): Promise<T> {
+export async function cached<T>(key: string, ttlSec: number, load: () => Promise<T>): Promise<T> {
   const now = Math.floor(Date.now() / 1000);
   const hit = await ddb.send(new GetCommand({ TableName: TABLE(), Key: { pk: key } }));
   if (hit.Item && hit.Item.expiresAt > now) return JSON.parse(hit.Item.body) as T;
@@ -166,3 +167,64 @@ export async function getBoard(station: string, clock: Clock = {}): Promise<Boar
 
 export const getBetween = (from: string, to: string): Promise<BetweenTrain[]> =>
   cached(`between:${from}:${to}`, 24 * HOUR, async () => parseBetween(await ntes.trainsBetween(from, to)));
+
+// ---------- fog (airport weather reports) ----------
+
+const METAR_URL = "https://aviationweather.gov/api/data/metar";
+
+async function fetchMetars(hours: number): Promise<RawMetar[]> {
+  const url = `${METAR_URL}?ids=${FOG_AIRPORTS.join(",")}&hours=${hours}&format=json`;
+  const res = await fetch(url, { headers: { "User-Agent": "fog-mode/1.0 (hackathon project)" }, signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`METAR ${res.status}`);
+  return (await res.json()) as RawMetar[];
+}
+
+/**
+ * Latest fog report from each airport at the clock's time. Live: aviationweather.gov,
+ * cached 10 min and recorded to S3. Replay: the recording made at or before that time.
+ */
+export async function getFog(clock: Clock = {}): Promise<FogObs[]> {
+  if (clock.replayAt != null) {
+    const raw = (await recordedAt("metar", "north", clock.replayAt)) as RawMetar[] | null;
+    return raw ? latestAt(parseMetars(raw), clock.replayAt) : [];
+  }
+  const raw = await cached<RawMetar[]>("metar:north", 10 * 60, async () => {
+    const r = await fetchMetars(3);
+    await record("metar", "north", r);
+    return r;
+  });
+  return latestAt(parseMetars(raw), Date.now());
+}
+
+// ---------- the "fog tonight" board ----------
+
+/** Train runs that have recordings, e.g. "12302_17-Dec-2026". */
+export async function recordedRunIds(): Promise<string[]> {
+  const ids: string[] = [];
+  let token: string | undefined;
+  do {
+    const r = await s3.send(new ListObjectsV2Command({ Bucket: BUCKET(), Prefix: "rec/run/", Delimiter: "/", ContinuationToken: token }));
+    for (const p of r.CommonPrefixes ?? []) ids.push(p.Prefix!.slice("rec/run/".length, -1));
+    token = r.IsTruncated ? r.NextContinuationToken : undefined;
+  } while (token);
+  return ids;
+}
+
+/** A run as recorded at `at`, if there is a recording from the 30 minutes before it. */
+export async function recordedRunNear(id: string, at: number): Promise<Run | null> {
+  const prefix = `rec/run/${id}/`;
+  let best: { key: string; t: number } | null = null;
+  let token: string | undefined;
+  do {
+    const res = await s3.send(new ListObjectsV2Command({ Bucket: BUCKET(), Prefix: prefix, ContinuationToken: token }));
+    for (const o of res.Contents ?? []) {
+      const t = Number(o.Key!.slice(prefix.length, -5));
+      if (t <= at && t >= at - 30 * 60_000 && (!best || t > best.t)) best = { key: o.Key!, t };
+    }
+    token = res.IsTruncated ? res.NextContinuationToken : undefined;
+  } while (token);
+  if (!best) return null;
+  const obj = await s3.send(new GetObjectCommand({ Bucket: BUCKET(), Key: best.key }));
+  const [trainNo, startDate] = id.split("_");
+  return parseRun(JSON.parse(await obj.Body!.transformToString()), trainNo, startDate);
+}
