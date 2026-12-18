@@ -44,7 +44,7 @@ export default function EstimateChart({ track, trainA, junction, mustArriveBy, a
 
   const H = 250;
   const narrow = w < 520;
-  const m = { l: 46, r: narrow ? 100 : 138, t: 14, b: 30 };
+  const m = { l: 46, r: narrow ? 104 : 168, t: 14, b: 30 };
   const iw = w - m.l - m.r;
   const ih = H - m.t - m.b;
   const x0 = pts[0].at;
