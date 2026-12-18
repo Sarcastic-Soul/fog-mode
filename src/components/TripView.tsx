@@ -93,7 +93,7 @@ function TripView({ id }: { id: string }) {
   const alts = useMemo(() => {
     const seen = new Set<string>();
     return (json<Alternative[]>(trip?.alternatives) ?? []).filter((a) => {
-      const k = `${a.expDep}|${a.arrDest}`;
+      const k = `${a.fromStation ?? ""}|${a.expDep}|${a.arrDest}`;
       if (seen.has(k)) return false;
       seen.add(k);
       return true;
@@ -242,7 +242,7 @@ function TripView({ id }: { id: string }) {
 
         <div>
           <h2>{trip.destinationName ? <>Trains that still get you to {nice(trip.destinationName)}</> : "Other trains"}</h2>
-          <Alternatives p={p} alts={alts} hasDest={!!trip.destination} />
+          <Alternatives p={p} alts={alts} hasDest={!!trip.destination} J={J} aName={A} bName={B} />
           <div className="actions">
             {watching && (
               <button className="btn" onClick={onStop} disabled={stopping}>
@@ -413,7 +413,43 @@ function Ledger({ p, J }: { p: Prediction; J: string }) {
   );
 }
 
-function Alternatives({ p, alts, hasDest }: { p: Prediction | null; alts: Alternative[]; hasDest: boolean }) {
+function Alternatives(props: { p: Prediction | null; alts: Alternative[]; hasDest: boolean; J: string; aName: string; bName: string }) {
+  const stay = props.p?.stayOn ?? [];
+  return (
+    <>
+      {stay.length > 0 && (
+        <ul className="stay">
+          {stay.map((o) => (
+            <li key={o.kind + o.code}>
+              <span className="nm">
+                <span className="best">Don't get off · </span>
+                {o.kind === "catch-b" ? `Stay on the ${props.aName} to ${nice(o.name)}` : `The ${props.aName} goes on to ${nice(o.name)}`}
+              </span>
+              <span className="when">{clock(o.aArr)}</span>
+              <span className="meta">
+                {o.kind === "catch-b"
+                  ? `Board the ${props.bName} there: it leaves about ${clock(o.bDep!)}, ${duration(o.slackMin!)} to spare after changing. Uses today's delays, so check the platform display.`
+                  : "Estimated arrival. Your ticket may need extending: ask the TTE or book a new one."}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <AltList {...props} />
+      {(props.alts.length > 0 || stay.length > 0) && (
+        <p className="muted small book">
+          Seats change fast in fog season.{" "}
+          <a href="https://www.irctc.co.in/nget/train-search" target="_blank" rel="noreferrer">
+            Check and book on IRCTC
+          </a>
+          , or buy an unreserved ticket at the station or in the UTS app.
+        </p>
+      )}
+    </>
+  );
+}
+
+function AltList({ p, alts, hasDest, J }: { p: Prediction | null; alts: Alternative[]; hasDest: boolean; J: string }) {
   if (!hasDest) return <p className="muted">Add a destination when you start a trip to see other trains.</p>;
   if (!alts.length) {
     if (!p || p.risk === "low" || p.risk === "made")
@@ -433,10 +469,16 @@ function Alternatives({ p, alts, hasDest }: { p: Prediction | null; alts: Altern
           <span className="when">
             {clock(a.expDep)} → {clock(a.arrDest)}
           </span>
+          {a.crossMin ? (
+            <span className="cross">
+              From {nice(a.fromName) || a.fromStation}, not {J}: allow about {duration(a.crossMin)} to get there
+            </span>
+          ) : null}
           <span className="meta">
             {[
               `Leaves ${weekday(a.expDep)}`,
               ready ? `about ${duration((a.expDep - ready) / MIN)} after you're ready` : null,
+              a.vsPlanMin != null ? (a.vsPlanMin > 0 ? `there ${duration(a.vsPlanMin)} later than planned` : "there on time") : null,
               a.platform ? `platform ${a.platform}` : null,
               a.live ? (a.delayMin ? `running ${a.delayMin} min late` : "live: on time") : "timetable time",
               a.cancelled ? "cancelled" : null,
@@ -483,7 +525,7 @@ function replayClock(trip: Trip, tick: number, watching: boolean) {
 }
 
 function useTick(ms: number) {
-  const [t, setT] = useState(Date.now());
+  const [t, setT] = useState(() => Date.now());
   useEffect(() => {
     const h = window.setInterval(() => setT(Date.now()), ms);
     return () => window.clearInterval(h);

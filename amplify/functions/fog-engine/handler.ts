@@ -15,7 +15,7 @@ import { cached, countHit, getBetween, getBoard, getFog, getHistory, getPushSubs
 import { parseSubscription, sendPush, type PushSub } from "../../lib/push";
 import { fogAhead, stationPos } from "../../lib/fog";
 import { predict, type Prediction, type Risk } from "../../lib/predict";
-import { findAlternatives, planTrip } from "../../lib/trip";
+import { findAlternatives, stayOnOptions, planTrip, type StayOn } from "../../lib/trip";
 import { MIN, fmtClock, fmtDuration, formatNtesDate, parseNtesDate } from "../../lib/time";
 import type { Run } from "../../lib/parse";
 import { SCENARIOS } from "../../lib/scenarios";
@@ -382,17 +382,34 @@ async function checkTrip(tripId: string, note: string | null = null) {
       try {
         const between = await getBetween(trip.junction, trip.destination);
         const board = await getBoard(trip.junction, clock).catch(() => []);
+        // How much later than the original plan each one gets you there.
+        const destStop = runB.stops.find((s) => s.code === trip.destination);
+        const planned = destStop?.schArr ?? null;
         alternatives = findAlternatives({
           between,
           board,
           junction: trip.junction,
           readyAt: p.a.predEta + p.transferMin * MIN,
           exclude: [trip.trainB],
-        });
+        }).map((a) => ({ ...a, vsPlanMin: planned != null ? Math.round((a.arrDest - planned) / MIN) : null }));
       } catch (e) {
         console.error("alternatives failed", e);
       }
     }
+
+    // Maybe better than changing: stay on train A (to the destination, or to catch B further on).
+    const stayOn =
+      RISK_ORDER[p.risk] >= 1 && !p.b.departed
+        ? stayOnOptions({
+            runA,
+            runB,
+            junction: trip.junction,
+            destination: trip.destination ?? null,
+            aDelayMin: Math.max(0, Math.round((p.a.predEta - p.a.schArr) / MIN)),
+            transferMin: p.transferMin,
+            now,
+          })
+        : [];
 
     // Real fog on the way, from airport weather reports. Nice to have: never breaks a check.
     const fog = await fogReport(runA, runB, trip, p, clock).catch((e) => {
@@ -407,7 +424,7 @@ async function checkTrip(tripId: string, note: string | null = null) {
     const escalated = RISK_ORDER[p.risk] >= 1 && RISK_ORDER[p.risk] > maxAlerted;
     const cleared = maxAlerted >= 1 && RISK_ORDER[p.risk] === 0 && lastAlert && RISK_ORDER[lastAlert.risk] >= 1;
     if (escalated || cleared) {
-      const text = alertText(trip, p, alternatives);
+      const text = alertText(trip, p, alternatives, stayOn);
       alerts.push({ at: now, risk: p.risk, text });
       // A failed email or push must not stop the page from updating.
       if (trip.mode === "live") await sendAlert(trip, p, text).catch((e) => console.error("alert failed", e));
@@ -434,7 +451,7 @@ async function checkTrip(tripId: string, note: string | null = null) {
       id: trip.id,
       risk: p.risk,
       missChance: p.missChance,
-      prediction: JSON.stringify(p),
+      prediction: JSON.stringify({ ...p, stayOn }),
       alternatives: JSON.stringify(alternatives),
       timeline: JSON.stringify(timeline(runA, runB, trip.junction, trip.destination ?? null)),
       alerts: JSON.stringify(alerts),
@@ -518,16 +535,24 @@ async function fogReport(runA: Run, runB: Run, trip: Trip, p: Prediction, clock:
   return { at: clock.replayAt ?? Date.now(), obs, aheadA, aheadB };
 }
 
-function alertText(trip: Trip, p: Prediction, alts: ReturnType<typeof findAlternatives> | null): string {
+function alertText(trip: Trip, p: Prediction, alts: ReturnType<typeof findAlternatives> | null, stayOn: StayOn[] = []): string {
   const lines = [
     `${riskLabel(p.risk)}: ${Math.round(p.missChance * 100)}% chance of missing ${trip.trainBName} (${trip.trainB}) at ${trip.junctionName}.`,
     `${trip.trainAName} is now expected at ${fmtClock(p.a.predEta)} (scheduled ${fmtClock(p.a.schArr)}). ${trip.trainBName} leaves at ${fmtClock(p.b.expDep)}.`,
     ...p.reasons,
   ];
+  for (const o of stayOn)
+    lines.push(
+      o.kind === "catch-b"
+        ? `Option: stay on ${trip.trainAName} to ${nice(o.name)} (about ${fmtClock(o.aArr)}) and board ${trip.trainBName} there (leaves about ${fmtClock(o.bDep!)}).`
+        : `Option: ${trip.trainAName} itself goes on to ${nice(o.name)}, about ${fmtClock(o.aArr)}. Check your ticket covers it.`,
+    );
   if (alts?.length) {
     lines.push("", "Trains you can still catch:");
     for (const a of alts.slice(0, 3))
-      lines.push(`- ${a.trainNo} ${a.trainName}, leaves ${fmtClock(a.expDep)}${a.platform ? ` from PF ${a.platform}` : ""}`);
+      lines.push(
+        `- ${a.trainNo} ${a.trainName}, leaves ${fmtClock(a.expDep)}${a.crossMin ? ` from ${a.fromName ?? a.fromStation} (allow ${a.crossMin} min to get there)` : a.platform ? ` from PF ${a.platform}` : ""}`,
+      );
   }
   return lines.join("\n");
 }

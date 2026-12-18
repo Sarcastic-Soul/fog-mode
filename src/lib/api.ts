@@ -12,7 +12,17 @@ const TRIP_FIELDS = `id trainA trainB trainAName trainBName junction junctionNam
 // Shapes written by the fog-engine Lambda (see amplify/lib/predict.ts, trip.ts, handler.ts).
 export type Risk = "low" | "medium" | "high" | "missed" | "made";
 
+export interface StayOn {
+  kind: "destination" | "catch-b";
+  code: string;
+  name: string;
+  aArr: number;
+  bDep: number | null;
+  slackMin: number | null;
+}
+
 export interface Prediction {
+  stayOn?: StayOn[]; // staying on train A instead of changing, when that works
   junction: string;
   risk: Risk;
   missChance: number;
@@ -41,6 +51,10 @@ export interface Prediction {
 }
 
 export interface Alternative {
+  fromStation?: string;
+  fromName?: string | null;
+  crossMin?: number; // minutes allowed to cross the city to fromStation (0 = the junction)
+  vsPlanMin?: number | null; // arrival minus the original plan's arrival
   trainNo: string;
   trainName: string;
   schDep: number;

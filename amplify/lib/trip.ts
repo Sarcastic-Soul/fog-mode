@@ -1,6 +1,6 @@
 // Work out which runs of train A and train B the traveller is on, from the
 // timetables and one date: the day train A reaches the junction.
-import type { BetweenTrain, BoardTrain, Schedule } from "./parse";
+import type { BetweenTrain, BoardTrain, Run, Schedule, Stop } from "./parse";
 import { MIN, addDays, formatNtesDate, fromIsoDate, isoDate, istParts, parseClockNear } from "./time";
 
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -74,6 +74,11 @@ export function planTrip(schedA: Schedule, schedB: Schedule, junction: string, j
 }
 
 export interface Alternative {
+  /** Station it leaves from: the junction, or another station in the same city. */
+  fromStation: string;
+  fromName: string | null;
+  /** Minutes allowed to get across the city to that station (0 at the junction). */
+  crossMin: number;
   trainNo: string;
   trainName: string;
   schDep: number;
@@ -85,21 +90,32 @@ export interface Alternative {
   cancelled: boolean;
 }
 
-/** Other trains from the junction to the destination that you can still catch. */
+/**
+ * Time to allow to get from the junction to another station in the same city (NTES lists
+ * trains from the whole city: New Delhi, Old Delhi, Nizamuddin, Anand Vihar...). A cab or
+ * the metro usually takes 30–60 min at night; we allow an hour.
+ */
+export const CROSS_CITY_MIN = 60;
+
+/** Other trains to the destination that you can still catch, from the junction or elsewhere in the city. */
 export function findAlternatives(opts: {
   between: BetweenTrain[];
-  board: BoardTrain[];
+  board: BoardTrain[]; // live departures at the junction
   junction: string;
-  readyAt: number; // when the traveller can board (A arrival + transfer)
+  readyAt: number; // when the traveller can board at the junction (A arrival + transfer)
   exclude?: string[];
   limit?: number;
 }): Alternative[] {
-  const { between, board, junction, readyAt } = opts;
+  const { between, board, junction } = opts;
   const out: Alternative[] = [];
   for (const t of between) {
-    if (t.fromStation !== junction || opts.exclude?.includes(t.trainNo)) continue;
-    const live = board.find((b) => b.trainNo === t.trainNo && b.schDep != null && !b.cancelled);
-    const cancelledLive = board.some((b) => b.trainNo === t.trainNo && b.cancelled);
+    if (opts.exclude?.includes(t.trainNo)) continue;
+    const here = t.fromStation === junction;
+    const crossMin = here ? 0 : CROSS_CITY_MIN;
+    const readyAt = opts.readyAt + crossMin * MIN;
+    // The live board is the junction's; for other stations we only have the timetable.
+    const live = here ? board.find((b) => b.trainNo === t.trainNo && b.schDep != null && !b.cancelled) : undefined;
+    const cancelledLive = here && board.some((b) => b.trainNo === t.trainNo && b.cancelled);
     let schDep: number | null = null;
     let expDep: number | null = null;
     if (live?.schDep) {
@@ -118,6 +134,9 @@ export function findAlternatives(opts: {
     if (schDep == null || expDep == null || expDep < readyAt || expDep > readyAt + 24 * 60 * MIN) continue;
     const delayMin = live ? Math.round((expDep - schDep) / MIN) : null;
     out.push({
+      fromStation: t.fromStation,
+      fromName: t.fromName ?? null,
+      crossMin,
       trainNo: t.trainNo,
       trainName: t.trainName,
       schDep,
@@ -129,8 +148,69 @@ export function findAlternatives(opts: {
       cancelled: cancelledLive,
     });
   }
+  // NTES sometimes lists one service under two numbers (12055 / 14355): keep one.
+  const seen = new Set<string>();
   return out
     .filter((a) => !a.cancelled)
-    .sort((a, b) => a.arrDest - b.arrDest)
-    .slice(0, opts.limit ?? 5);
+    .sort((a, b) => a.arrDest - b.arrDest || a.crossMin - b.crossMin)
+    .filter((a) => {
+      const k = `${a.fromStation}|${a.expDep}|${a.arrDest}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, opts.limit ?? 6);
+}
+
+/**
+ * Staying on train A instead of changing at the junction:
+ * - "destination": A itself goes on to the destination.
+ * - "catch-b": A reaches a later stop on B's route in time to board B there.
+ * A's time at a later stop = its timetable time plus the delay we expect at the junction
+ * (a simple carry-over; delay rarely shrinks much over a few stops in fog).
+ * B's time = NTES's expected departure, or timetable if NTES has none.
+ */
+export interface StayOn {
+  kind: "destination" | "catch-b";
+  code: string;
+  name: string;
+  aArr: number; // expected arrival of A there
+  bDep: number | null; // expected departure of B there (catch-b only)
+  slackMin: number | null;
+}
+
+export function stayOnOptions(opts: {
+  runA: Run;
+  runB: Run;
+  junction: string;
+  destination: string | null;
+  aDelayMin: number; // expected delay of A at the junction
+  transferMin: number;
+  now: number;
+}): StayOn[] {
+  const { runA, runB, junction, destination, aDelayMin, transferMin, now } = opts;
+  const jA = runA.stops.findIndex((s) => s.code === junction);
+  const jB = runB.stops.findIndex((s) => s.code === junction);
+  if (jA < 0 || jB < 0) return [];
+  const aEta = (s: Stop) => (s.arrived && s.arr != null ? s.arr : s.schArr != null ? Math.max(s.schArr + aDelayMin * MIN, now) : null);
+  const out: StayOn[] = [];
+  const laterA = runA.stops.slice(jA + 1);
+  if (destination) {
+    const d = laterA.find((s) => s.code === destination);
+    const t = d && aEta(d);
+    if (d && t != null) out.push({ kind: "destination", code: d.code, name: d.name, aArr: t, bDep: null, slackMin: null });
+  }
+  for (const sb of runB.stops.slice(jB + 1)) {
+    if (sb.departed || sb.schDep == null) continue;
+    const sa = laterA.find((s) => s.code === sb.code);
+    const t = sa && aEta(sa);
+    if (!sa || t == null) continue;
+    const bDep = sb.dep ?? sb.schDep;
+    const slack = Math.round((bDep - t) / MIN - transferMin);
+    if (slack >= 0) {
+      out.push({ kind: "catch-b", code: sb.code, name: sb.name, aArr: t, bDep, slackMin: slack });
+      break; // the first place it works is the one to tell people about
+    }
+  }
+  return out;
 }

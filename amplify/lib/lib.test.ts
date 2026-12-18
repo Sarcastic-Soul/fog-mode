@@ -4,7 +4,8 @@ import { encodePayload, decodePayload } from "./ntes";
 import { parseBetween, parseBoard, parseRun, parseSchedule, parseTrainInfo } from "./parse";
 import { predict } from "./predict";
 import { fogAhead, latestAt, parseMetars, stationPos, visibilityM } from "./fog";
-import { findAlternatives, planTrip } from "./trip";
+import { findAlternatives, planTrip, stayOnOptions } from "./trip";
+import type { Run, Stop } from "./parse";
 import { fmtClock, ist, parseClockNear, parseDayMonTime, parseDelay, MIN } from "./time";
 
 const fx = (name: string) => JSON.parse(readFileSync(`fixtures/ntes/${name}.json`, "utf8"));
@@ -135,7 +136,21 @@ describe("prediction", () => {
       readyAt: p.a.predEta + p.transferMin * MIN,
     });
     expect(alts.length).toBeGreaterThan(0);
-    for (const a of alts) expect(a.expDep).toBeGreaterThanOrEqual(p.a.predEta + p.transferMin * MIN);
+    for (const a of alts) expect(a.expDep).toBeGreaterThanOrEqual(p.a.predEta + p.transferMin * MIN + a.crossMin * MIN);
+  });
+  it("offers trains from other stations in the same city, with time to get there", () => {
+    const readyAt = ist(2026, 11, 18, 1, 30);
+    const between = parseBetween(fx("between_CNB_HWH"));
+    expect(between.some((t) => t.fromStation === "GOY")).toBe(true);
+    const alts = findAlternatives({ between, board: [], junction: "CNB", readyAt, limit: 50 });
+    const goy = alts.filter((a) => a.fromStation === "GOY");
+    expect(goy.length).toBeGreaterThan(0);
+    for (const a of goy) {
+      expect(a.crossMin).toBe(60);
+      expect(a.fromName).toBeTruthy();
+      expect(a.expDep).toBeGreaterThanOrEqual(readyAt + 60 * MIN);
+    }
+    for (const a of alts.filter((x) => x.fromStation === "CNB")) expect(a.crossMin).toBe(0);
   });
 });
 
@@ -168,5 +183,33 @@ describe("fog", () => {
     expect(f.kmInFog).toBeGreaterThan(0);
     expect(stationPos("NDLS")).not.toBeNull();
     expect(stationPos("PRYJ")).not.toBeNull();
+  });
+});
+
+describe("staying on train A", () => {
+  const t0 = ist(2026, 11, 18, 2, 0);
+  const stop = (code: string, km: number, schMin: number): Stop => ({
+    code, name: code, km, schArr: t0 + schMin * MIN, schDep: t0 + (schMin + 5) * MIN,
+    arr: null, dep: null, arrDelay: null, depDelay: null, arrived: false, departed: false, platform: null,
+  });
+  const run = (no: string, stops: Stop[]) => ({ trainNo: no, trainName: no, stops }) as unknown as Run;
+  // A: J at +0, X at +60, D at +120.  B: J at +10, X at +150 (slow), Y at +200.
+  const runA = run("A", [stop("S", 0, -60), stop("J", 100, 0), stop("X", 160, 60), stop("D", 220, 120)]);
+  const runB = run("B", [stop("J", 0, 10), stop("X", 60, 150), stop("Y", 120, 200)]);
+  const base = { runA, runB, junction: "J", transferMin: 15, now: t0 };
+
+  it("finds a later stop where A still gets there before B leaves", () => {
+    const [o] = stayOnOptions({ ...base, destination: null, aDelayMin: 40 });
+    expect(o.kind).toBe("catch-b");
+    expect(o.code).toBe("X");
+    expect(o.aArr).toBe(t0 + 100 * MIN); // 60 + 40 min late
+    expect(o.slackMin).toBe(155 - 100 - 15);
+  });
+  it("offers nothing when A is too late everywhere", () => {
+    expect(stayOnOptions({ ...base, destination: null, aDelayMin: 200 })).toEqual([]);
+  });
+  it("says when A itself goes to the destination", () => {
+    const out = stayOnOptions({ ...base, destination: "D", aDelayMin: 30 });
+    expect(out[0]).toMatchObject({ kind: "destination", code: "D", aArr: t0 + 150 * MIN });
   });
 });

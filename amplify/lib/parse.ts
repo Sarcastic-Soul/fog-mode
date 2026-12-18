@@ -189,6 +189,7 @@ export interface BetweenTrain {
   trainNo: string;
   trainName: string;
   fromStation: string;
+  fromName?: string; // "KANPUR CENTRAL"
   toStation: string;
   dep: string; // "00:40" at fromStation
   arr: string; // "13:30" at toStation
@@ -201,6 +202,7 @@ export function parseBetween(raw: any): BetweenTrain[] {
     trainNo: t.TrainNumber,
     trainName: t.TrainName,
     fromStation: t.FromStation,
+    fromName: str(t.FromStationName) || undefined,
     toStation: t.toStation,
     dep: t.DepTimeFrom,
     arr: t.ArrTimeTo,

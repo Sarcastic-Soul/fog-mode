@@ -166,7 +166,7 @@ export async function getBoard(station: string, clock: Clock = {}): Promise<Boar
 }
 
 export const getBetween = (from: string, to: string): Promise<BetweenTrain[]> =>
-  cached(`between:${from}:${to}`, 24 * HOUR, async () => parseBetween(await ntes.trainsBetween(from, to)));
+  cached(`between2:${from}:${to}`, 24 * HOUR, async () => parseBetween(await ntes.trainsBetween(from, to)));
 
 // ---------- fog (airport weather reports) ----------
 
