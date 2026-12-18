@@ -17,7 +17,9 @@
     "@aws-sdk/client-scheduler": "^3.1192.0",
     "@aws-sdk/client-sns": "^3.1192.0",
     "@aws-sdk/lib-dynamodb": "^3.1192.0",
+    "@phosphor-icons/react": "^2.1.10",
     "aws-amplify": "~6.15.10",
+    "motion": "^15.0.3",
     "react": "~18.3.1",
     "react-dom": "~18.3.1"
   },
