@@ -2,7 +2,7 @@
 //   - AppSync resolver: lookupTrain, watchTrip, stopTrip, listReplays
 //   - EventBridge Scheduler target: { action: "check", tripId } every few minutes per trip
 //   - EventBridge rule every 10 min: record watchlist trains for replay
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { Context } from "aws-lambda";
 import { Amplify } from "aws-amplify";
 import { generateClient } from "aws-amplify/data";
@@ -12,7 +12,7 @@ import { PublishCommand, SNSClient, SubscribeCommand } from "@aws-sdk/client-sns
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { env } from "$amplify/env/fog-engine";
 import type { Schema } from "../../data/resource";
-import { cached, countHit, getBetween, getBoard, getFog, getHistory, getPushSubs, getRun, getSchedule, getTrainInfo, putPushSubs, recordedRunIds, recordedRunNear, type Clock } from "../../lib/source";
+import { cached, countHit, getBetween, getBoard, getFog, getHistory, getPushSubs, getRun, getSchedule, getTrainInfo, peekCache, putCache, putPushSubs, recordedRunIds, recordedRunNear, type Clock } from "../../lib/source";
 import { parseSubscription, sendPush, type PushSub } from "../../lib/push";
 import { writeAdvice } from "../../lib/advice";
 import { fogAhead, stationPos } from "../../lib/fog";
@@ -61,7 +61,7 @@ export const handler = async (event: any, context: Context) => {
   const field = event?.fieldName ?? event?.info?.fieldName;
   if (field) return resolve(field, event.arguments ?? {}, context);
   if (event?.action === "check") return checkTrip(event.tripId);
-  if (event?.action === "advice") return adviceFor(event.tripId, event.facts, event.version);
+  if (event?.action === "advice") return adviceFor(event.tripId, event.facts, event.version, event.cacheKey ?? null);
   if (event?.source === "aws.events" || event?.["detail-type"] === "Scheduled Event") return recordWatchlist();
   throw new Error("unknown event");
 };
@@ -221,12 +221,13 @@ async function watchTrip(args: any, context: Context) {
 }
 
 /** Write "What should I do?" for a trip, unless a newer alert has replaced the one it was for. */
-async function adviceFor(tripId: string, facts: Parameters<typeof writeAdvice>[0], version: number) {
+async function adviceFor(tripId: string, facts: Parameters<typeof writeAdvice>[0], version: number, cacheKey: string | null = null) {
   const advice = await writeAdvice(facts).catch((e) => {
     console.error("advice failed", (e as Error).message);
     return null;
   });
   if (!advice) return;
+  if (cacheKey) await putCache(cacheKey, advice, 60 * 24 * 3600).catch(() => {});
   const { data: trip } = await client.models.Trip.get({ id: tripId });
   if (!trip || ((parseJson(trip.alerts) as unknown[] | null) ?? []).length !== version) return;
   await client.models.Trip.update({ id: tripId, advice: JSON.stringify(advice) });
@@ -494,17 +495,25 @@ async function checkTrip(tripId: string, note: string | null = null, adviceElsew
     // "What should I do?" takes ~9 s, so it comes after the page has the new estimate.
     // Capped per hour across all trips; on failure the page just shows no advice box.
     lap("saved");
-    if ((escalated || cleared) && (await countHit("advice", 3600)) <= 20) {
+    if (escalated || cleared) {
       const facts = adviceFacts(trip, p, alternatives, stayOn, fog, now);
       const version = alerts.length;
-      let sent = false;
-      if (adviceElsewhere) {
-        sent = await lambda
-          .send(new InvokeCommand({ FunctionName: adviceElsewhere, InvocationType: "Event", Payload: JSON.stringify({ action: "advice", tripId: trip.id, facts, version }) }))
-          .then(() => true, (e) => (console.error("advice hand-off failed", (e as Error).message), false));
-      }
-      if (!sent) await adviceFor(trip.id, facts, version);
-      lap("advice");
+      // Replays repeat the same facts every time, so their advice is written once and reused:
+      // instant for the next visitor, and no Bedrock call against the hourly cap.
+      const cacheKey = trip.mode === "replay" ? `advice:${createHash("sha256").update(JSON.stringify(facts)).digest("hex").slice(0, 32)}` : null;
+      const saved = cacheKey ? await peekCache<unknown>(cacheKey) : null;
+      if (saved) {
+        await client.models.Trip.update({ id: trip.id, advice: JSON.stringify(saved) });
+      } else if ((await countHit("advice", 3600)) <= 20) {
+        let sent = false;
+        if (adviceElsewhere) {
+          sent = await lambda
+            .send(new InvokeCommand({ FunctionName: adviceElsewhere, InvocationType: "Event", Payload: JSON.stringify({ action: "advice", tripId: trip.id, facts, version, cacheKey }) }))
+            .then(() => true, (e) => (console.error("advice hand-off failed", (e as Error).message), false));
+        }
+        if (!sent) await adviceFor(trip.id, facts, version, cacheKey);
+      } else console.log("advice skipped: hourly cap");
+      lap(saved ? "advice-cached" : "advice");
     }
     console.log("check", JSON.stringify({ tripId, mode: trip.mode, took }));
   } catch (e) {

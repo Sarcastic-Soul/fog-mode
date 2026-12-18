@@ -40,6 +40,18 @@ export async function cached<T>(key: string, ttlSec: number, load: () => Promise
   return value;
 }
 
+/** Read a cached value without loading it. */
+export async function peekCache<T>(key: string): Promise<T | null> {
+  const hit = await ddb.send(new GetCommand({ TableName: TABLE(), Key: { pk: key } }));
+  return hit.Item && hit.Item.expiresAt > Math.floor(Date.now() / 1000) ? (JSON.parse(hit.Item.body) as T) : null;
+}
+
+export async function putCache(key: string, value: unknown, ttlSec: number) {
+  await ddb.send(
+    new PutCommand({ TableName: TABLE(), Item: { pk: key, body: JSON.stringify(value), expiresAt: Math.floor(Date.now() / 1000) + ttlSec } }),
+  );
+}
+
 // ---------- recordings ----------
 
 const recKey = (kind: string, id: string, at: number) => `rec/${kind}/${id}/${String(at).padStart(14, "0")}.json`;
