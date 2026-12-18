@@ -1,6 +1,6 @@
 // The fog map: train A's real track to the junction, where it is now, train B's track on
 // from the junction, and the fog that airports along the way are reporting right now.
-// Tiles: Amazon Location Service (Monochrome, light). Loaded lazily: MapLibre is big.
+// Tiles: Amazon Location Service (colour map or satellite). Loaded lazily: MapLibre is big.
 import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type GeoJSONSource, type LngLatLike, type Map as MlMap, type Marker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -8,6 +8,7 @@ import { useReducedMotion } from "motion/react";
 import type { FogReport, Prediction, Timeline } from "../lib/api";
 import { clock } from "../lib/format";
 import { INK, INK2, addFogLayers, createMap, esc, fogLabels, fogPoints, levelWord, mapAvailable, visText, type LonLat } from "../lib/mapkit";
+import MapLookSwitch from "./MapLookSwitch";
 
 type PathPt = [number, number, number]; // km, lon, lat
 
@@ -54,9 +55,13 @@ interface Props {
   B: string;
   J: string;
   destName: string | null;
+  /** The trip's clock (replay time in replays) when this estimate was made. */
+  clockNow?: number | null;
+  /** Replay minutes per real minute (1 when live). */
+  simSpeed?: number;
 }
 
-export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Props) {
+export default function FogMap({ tl, fog, p, junction, A, B, J, destName, clockNow = null, simSpeed = 1 }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
@@ -64,6 +69,7 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
   const fogMarkers = useRef<Marker[]>([]);
   const userMoved = useRef(false);
   const [ready, setReady] = useState(false);
+  const [styleGen, setStyleGen] = useState(0);
   const [failed, setFailed] = useState(false);
   const reduce = useReducedMotion();
 
@@ -77,7 +83,7 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
     const train = arrived ? posAt(pathA, jKm) : posAt(pathA, lastKm);
     const jPos = jStop?.pos ?? posAt(pathA, jKm);
     const dest = pathB.length ? ([pathB[pathB.length - 1][1], pathB[pathB.length - 1][2]] as LonLat) : null;
-    return { pathA, pathB, ...split(pathA, arrived ? jKm : lastKm), train, jPos, dest, arrived };
+    return { pathA, pathB, ...split(pathA, arrived ? jKm : lastKm), train, jPos, dest, arrived, lastKm, jKm };
   }, [tl, p, junction]);
 
   // Create the map once.
@@ -100,32 +106,34 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
     };
     m.on("dragstart", markMoved);
     m.on("zoomstart", markMoved);
-    m.on("load", () => {
+    // Runs for every base style (first load and each Map/Satellite switch).
+    m.on("style.load", () => {
       addFogLayers(m);
-      m.addSource("route-b", { type: "geojson", data: line([]) });
-      m.addSource("route-done", { type: "geojson", data: line([]) });
-      m.addSource("route-ahead", { type: "geojson", data: line([]) });
-      m.addLayer({
+      if (!m.getSource("route-b")) m.addSource("route-b", { type: "geojson", data: line([]) });
+      if (!m.getSource("route-done")) m.addSource("route-done", { type: "geojson", data: line([]) });
+      if (!m.getSource("route-ahead")) m.addSource("route-ahead", { type: "geojson", data: line([]) });
+      if (!m.getLayer("route-b")) m.addLayer({
         id: "route-b",
         type: "line",
         source: "route-b",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": INK2, "line-width": 2.5, "line-dasharray": [1, 1.6] },
       });
-      m.addLayer({
+      if (!m.getLayer("route-ahead")) m.addLayer({
         id: "route-ahead",
         type: "line",
         source: "route-ahead",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": INK, "line-width": 3, "line-dasharray": [1.2, 1.4] },
       });
-      m.addLayer({
+      if (!m.getLayer("route-done")) m.addLayer({
         id: "route-done",
         type: "line",
         source: "route-done",
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": INK, "line-width": 3.5 },
       });
+      setStyleGen((g) => g + 1);
       setReady(true);
     });
     return () => {
@@ -203,7 +211,49 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
     const cam = m.cameraForBounds(b, { padding, maxZoom: 8.5 });
     if (!cam) return;
     m.easeTo({ ...cam, duration: reduce ? 0 : 900 });
-  }, [ready, geo, fog, p, tl, A, B, J, destName, reduce]);
+  }, [ready, geo, fog, p, tl, A, B, J, destName, reduce, styleGen]);
+
+  // Glide the train along the track between checks, at the speed measured between the last two,
+  // instead of jumping once a minute (replay) or every 10 minutes (live).
+  const glide = useRef({ shown: -1, target: -1, at: 0, speed: 0, span: 0 });
+  useEffect(() => {
+    const m = map.current;
+    const mk = markers.current.train;
+    if (!m || !ready || !mk || geo.arrived || reduce) return;
+    const g = glide.current;
+    const now = performance.now();
+    // Data arrives about every 10 minutes of trip time; glide until roughly the next one.
+    g.span = (10 * 60_000) / Math.max(simSpeed, 1);
+    if (p && clockNow != null && p.a.predEta > clockNow) {
+      // Speed from our own estimate: km left over the time left, in real milliseconds.
+      g.speed = Math.min((p.a.kmLeft / (p.a.predEta - clockNow)) * Math.max(simSpeed, 1), 0.001);
+    } else if (g.target >= 0 && geo.lastKm > g.target) {
+      g.speed = Math.min((geo.lastKm - g.target) / Math.max(now - g.at, 1), 0.001); // km per ms
+    }
+    if (g.shown < 0 || geo.lastKm < g.shown - 5) g.shown = geo.lastKm;
+    g.target = geo.lastKm;
+    g.at = now;
+    let raf = 0;
+    let lastLines = 0;
+    let prev = now;
+    const step = (t: number) => {
+      const ahead = Math.min(g.speed * (t - g.at), g.speed * g.span * 0.9);
+      const want = Math.min(g.target + ahead, geo.jKm);
+      g.shown += (want - g.shown) * Math.min(1, (t - prev) / 700);
+      prev = t;
+      const pos = posAt(geo.pathA, g.shown);
+      if (pos) mk.setLngLat(pos);
+      if (t - lastLines > 500) {
+        lastLines = t;
+        const sp = split(geo.pathA, g.shown);
+        (m.getSource("route-done") as GeoJSONSource | undefined)?.setData(line(sp.done));
+        (m.getSource("route-ahead") as GeoJSONSource | undefined)?.setData(line(sp.ahead));
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [ready, geo, reduce, styleGen, p, clockNow, simSpeed]);
 
   const worst = fog?.aheadA.worst;
   const kmLeft = p?.a.kmLeft ?? null;
@@ -212,6 +262,7 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
   return (
     <section className="fogmap" aria-label={`Map of the ${A}'s route to ${J}, with fog reported by airports along the way`}>
       <div ref={el} className="fogmap-canvas" />
+      <MapLookSwitch map={ready ? map.current : null} />
       <div ref={card} className="fogmap-card">
         <h2 className="h2-map">Fog on the way</h2>
         {fog ? (

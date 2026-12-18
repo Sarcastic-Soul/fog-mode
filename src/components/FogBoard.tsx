@@ -8,6 +8,7 @@ import { Pause, Play } from "@phosphor-icons/react";
 import { fogNow, type BoardTrain, type FogBoard as Board } from "../lib/api";
 import { clock, duration, shortName } from "../lib/format";
 import { INK, INK2, LAMP, RED, addFogLayers, createMap, esc, fogLabels, fogPoints, mapAvailable, visText, type LonLat } from "../lib/mapkit";
+import MapLookSwitch from "./MapLookSwitch";
 
 const MIN = 60_000;
 const istTime = (y: number, mo: number, d: number, h: number, m: number) => Date.UTC(y, mo, d, h, m) - 330 * MIN;
@@ -38,6 +39,7 @@ export default function FogBoard() {
   const shown = useRef<{ key: string; pos: LonLat }[]>([]);
   const anim = useRef<number | null>(null);
   const [ready, setReady] = useState(false);
+  const [styleGen, setStyleGen] = useState(0);
   const [failed, setFailed] = useState(false);
   const [mode, setMode] = useState<Mode | null>(null);
   const [at, setAt] = useState(NIGHT.start);
@@ -107,12 +109,14 @@ export default function FogBoard() {
     m.on("error", (e) => {
       if (!m.isStyleLoaded() && String(e?.error?.message ?? "").match(/style|Unauthorized|403|Forbidden/i)) setFailed(true);
     });
-    m.on("load", () => {
+    // Runs for every base style (first load and each Map/Satellite switch): our layers are
+    // added if missing, then redrawn.
+    m.on("style.load", () => {
       addFogLayers(m);
-      m.addSource("paths", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      m.addSource("trains", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      m.addLayer({ id: "paths", type: "line", source: "paths", paint: { "line-color": INK2, "line-width": 1.2, "line-opacity": 0.45 } });
-      m.addLayer({
+      if (!m.getSource("paths")) m.addSource("paths", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      if (!m.getSource("trains")) m.addSource("trains", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      if (!m.getLayer("paths")) m.addLayer({ id: "paths", type: "line", source: "paths", paint: { "line-color": INK2, "line-width": 1.2, "line-opacity": 0.45 } });
+      if (!m.getLayer("trains")) m.addLayer({
         id: "trains",
         type: "circle",
         source: "trains",
@@ -123,6 +127,7 @@ export default function FogBoard() {
           "circle-stroke-width": 1.5,
         },
       });
+      setStyleGen((g) => g + 1);
       setReady(true);
     });
     return () => {
@@ -209,7 +214,7 @@ export default function FogBoard() {
       .filter((o) => free([o.lon, o.lat], 60))
       .slice(0, small ? 1 : 4);
     fogMarks.current = fogLabels(m, [...dense, ...fogShown], clock);
-  }, [ready, board, reduce]);
+  }, [ready, board, reduce, styleGen]);
 
   const stats = useMemo(() => {
     if (!board) return null;
@@ -224,6 +229,7 @@ export default function FogBoard() {
   return (
     <section className="board" aria-label="Map of the trains Fog Mode follows and the fog airports report">
       <div ref={el} className="fogmap-canvas" />
+      <MapLookSwitch map={ready ? map.current : null} />
       <div className="board-card">
         <div className="seg" role="group" aria-label="Which time to show">
           <button className={mode === "live" ? "on" : ""} aria-pressed={mode === "live"} onClick={() => (setPlaying(false), setMode("live"))}>

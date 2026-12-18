@@ -1,13 +1,38 @@
 // Shared map setup for the trip map and the home page map: Amazon Location tiles and fog
 // drawn from airport visibility reports. Flat and north-up on purpose: no tilt, no rotation,
 // so dragging and zooming behave like any map people already know.
-import maplibregl, { type Map as MlMap } from "maplibre-gl";
+// Two looks: "map" (colour map with hill shading, toned down: green land, blue water, no shop
+// icons) and "satellite" (aerial photos with place names). The choice is remembered.
+import maplibregl, { type Map as MlMap, type StyleSpecification, type LayerSpecification } from "maplibre-gl";
 import type { FogObs } from "./api";
 
 const KEY = import.meta.env.VITE_MAP_KEY as string | undefined;
 const REGION = (import.meta.env.VITE_MAP_REGION as string | undefined) ?? "ap-south-1";
-export const STYLE = `https://maps.geo.${REGION}.amazonaws.com/v2/styles/Monochrome/descriptor?key=${KEY}&color-scheme=Light`;
+const BASE = `https://maps.geo.${REGION}.amazonaws.com/v2/styles`;
 export const mapAvailable = Boolean(KEY);
+
+export type MapLook = "map" | "satellite";
+const styleUrl = (look: MapLook) =>
+  look === "satellite"
+    ? `${BASE}/Hybrid/descriptor?key=${KEY}`
+    : `${BASE}/Standard/descriptor?key=${KEY}&color-scheme=Light&terrain=Hillshade`;
+/** Kept for other modules that want the plain light map. */
+export const STYLE = styleUrl("map");
+
+export function savedLook(): MapLook {
+  try {
+    return localStorage.getItem("fm-map-look") === "satellite" ? "satellite" : "map";
+  } catch {
+    return "map";
+  }
+}
+function saveLook(look: MapLook) {
+  try {
+    localStorage.setItem("fm-map-look", look);
+  } catch {
+    /* private mode: fine */
+  }
+}
 
 export const FOG = "#e4e7e3";
 export const INK = "#1c211e";
@@ -17,10 +42,58 @@ export const RED = "#a3301c";
 
 export type LonLat = [number, number];
 
+/** How much to darken the base map so white fog stands out. */
+const dimFor = (look: MapLook) => (look === "satellite" ? 0.14 : 0.06);
+
+// Layers and sources Fog Mode adds on top of the base map. Carried over when the look changes.
+const OURS = new Set(["dim", "fog", "route-b", "route-done", "route-ahead", "paths", "trains"]);
+
+/** Tone a base style: our colours on the map look, fewer labels on both. */
+function tone(look: MapLook, style: StyleSpecification): StyleSpecification {
+  const hideSymbols = new Set(["pois", "buildings", "landuse", ...(look === "map" ? ["roads"] : [])]);
+  const layers = style.layers
+    .filter((l) => !(l.type === "symbol" && hideSymbols.has((l as { "source-layer"?: string })["source-layer"] ?? "")))
+    .map((l) => {
+      if (look !== "map") return l;
+      const paint = { ...(l as { paint?: Record<string, unknown> }).paint };
+      const set = (k: string, v: unknown) => (paint[k] = v);
+      if (l.id === "land") set("background-color", "hsl(78, 24%, 89%)"); // farmland
+      else if (l.id === "landuse_greenspace") set("fill-color", "hsl(98, 30%, 80%)"); // parks, forests
+      else if (l.id === "landuse_urban") set("fill-color", "hsl(36, 14%, 87%)"); // towns
+      else if (l.id.startsWith("water_fill") || l.id.startsWith("water_ocean")) {
+        set("fill-color", "hsl(203, 48%, 74%)");
+        set("fill-outline-color", "hsl(203, 48%, 74%)");
+      } else if (l.type === "line" && (l as { "source-layer"?: string })["source-layer"] === "water") set("line-color", "hsl(203, 48%, 70%)");
+      else if (l.id.startsWith("building_fill")) set("fill-color", "hsl(30, 16%, 80%)"); // buildings, when zoomed in
+      else return l;
+      return { ...l, paint } as LayerSpecification;
+    });
+  return { ...style, layers };
+}
+
+/** Switch the base map; Fog Mode's own layers stay on top. */
+export function setLook(m: MlMap, look: MapLook) {
+  saveLook(look);
+  m.setStyle(styleUrl(look), {
+    diff: false,
+    transformStyle: (prev, next) => {
+      const toned = tone(look, next);
+      if (!prev) return toned;
+      const ours = prev.layers
+        .filter((l) => OURS.has(l.id))
+        .map((l) => (l.id === "dim" ? ({ ...l, paint: { ...(l as { paint?: object }).paint, "background-opacity": dimFor(look) } } as LayerSpecification) : l));
+      const sources = { ...toned.sources };
+      for (const [id, src] of Object.entries(prev.sources)) if (OURS.has(id)) sources[id] = src;
+      return { ...toned, sources, layers: [...toned.layers, ...ours] };
+    },
+  });
+}
+
 export function createMap(container: HTMLElement, opts: Partial<maplibregl.MapOptions> = {}): MlMap {
   const m = new maplibregl.Map({
     container,
-    style: STYLE,
+    // Empty to start; setLook loads the real style (toned) right after.
+    style: { version: 8, sources: {}, layers: [] },
     zoom: 5,
     pitch: 0,
     maxPitch: 0,
@@ -42,12 +115,14 @@ export function createMap(container: HTMLElement, opts: Partial<maplibregl.MapOp
   m.touchZoomRotate.disableRotation();
   m.keyboard.disableRotation();
   m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  setLook(m, savedLook());
   return m;
 }
 
-/** Call on "load": a slightly darker base so fog stands out, and the fog layer. */
+/** Call on each "style.load": a slightly darker base so fog stands out, and the fog layer. */
 export function addFogLayers(m: MlMap) {
-  m.addLayer({ id: "dim", type: "background", paint: { "background-color": INK, "background-opacity": 0.13 } });
+  if (m.getLayer("fog")) return; // carried over from the previous base style
+  m.addLayer({ id: "dim", type: "background", paint: { "background-color": INK, "background-opacity": dimFor(savedLook()) } });
   m.addSource("fog", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   m.addLayer({
     id: "fog",

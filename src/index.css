@@ -188,7 +188,7 @@ h2 em { font-style: italic; }
 .mk-junction i { width: 14px; height: 14px; border-radius: 3px; background: var(--fog); border: 2.5px solid var(--ink); flex: none; }
 .mk-dest i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-2); flex: none; }
 .mk-dest span { color: var(--ink-2); }
-.mk-fog span { background: transparent; color: var(--ink-2); font-size: 11px; padding: 0; text-shadow: 0 0 4px #fbfbfa, 0 0 8px #fbfbfa; }
+.mk-fog span { background: rgba(244, 245, 242, 0.82); color: var(--ink-2); font-size: 11px; padding: 1px 5px; border-radius: 3px; }
 .mk-fog span b { display: inline; font: 500 11.5px var(--mono); color: var(--ink); }
 .mk-fog.thick span b { color: var(--red); }
 
@@ -341,3 +341,7 @@ h2 em { font-style: italic; }
 .advice ol li::marker { font: 500 14px var(--mono); color: var(--lamp-text); }
 :lang(hi) { font-family: "Noto Sans Devanagari", "Nirmala UI", "Mangal", var(--sans); }
 .advice[lang="hi"] .advice-head { font-family: "Noto Serif Devanagari", "Noto Sans Devanagari", "Nirmala UI", serif; font-size: 24px; }
+
+/* Map / Satellite switch, left of the zoom buttons */
+.map-look { position: absolute; top: 12px; right: 66px; z-index: 2; background: rgba(228, 231, 227, 0.94); box-shadow: 0 1px 3px rgba(28, 33, 30, 0.18); }
+.map-look button { min-height: 32px; padding: 4px 10px; font-size: 12.5px; }
