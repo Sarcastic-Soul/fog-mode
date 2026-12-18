@@ -9,6 +9,7 @@ import { generateClient } from "aws-amplify/data";
 import { getAmplifyDataClientConfig } from "@aws-amplify/backend/function/runtime";
 import { CreateScheduleCommand, DeleteScheduleCommand, ListSchedulesCommand, SchedulerClient } from "@aws-sdk/client-scheduler";
 import { PublishCommand, SNSClient, SubscribeCommand } from "@aws-sdk/client-sns";
+import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { env } from "$amplify/env/fog-engine";
 import type { Schema } from "../../data/resource";
 import { cached, countHit, getBetween, getBoard, getFog, getHistory, getPushSubs, getRun, getSchedule, getTrainInfo, putPushSubs, recordedRunIds, recordedRunNear, type Clock } from "../../lib/source";
@@ -26,6 +27,7 @@ Amplify.configure(resourceConfig, libraryOptions);
 const client = generateClient<Schema>();
 const scheduler = new SchedulerClient({});
 const sns = new SNSClient({});
+const lambda = new LambdaClient({});
 
 type Trip = Schema["Trip"]["type"];
 
@@ -59,6 +61,7 @@ export const handler = async (event: any, context: Context) => {
   const field = event?.fieldName ?? event?.info?.fieldName;
   if (field) return resolve(field, event.arguments ?? {}, context);
   if (event?.action === "check") return checkTrip(event.tripId);
+  if (event?.action === "advice") return adviceFor(event.tripId, event.facts, event.version);
   if (event?.source === "aws.events" || event?.["detail-type"] === "Scheduled Event") return recordWatchlist();
   throw new Error("unknown event");
 };
@@ -211,8 +214,22 @@ async function watchTrip(args: any, context: Context) {
     }
   }
 
-  await checkTrip(id, emailNote);
+  // The first check runs now so the trip page opens with an estimate; its advice (~10 s of
+  // Bedrock) is written by a separate run of this function so the button answers quickly.
+  await checkTrip(id, emailNote, context.invokedFunctionArn);
   return { id };
+}
+
+/** Write "What should I do?" for a trip, unless a newer alert has replaced the one it was for. */
+async function adviceFor(tripId: string, facts: Parameters<typeof writeAdvice>[0], version: number) {
+  const advice = await writeAdvice(facts).catch((e) => {
+    console.error("advice failed", (e as Error).message);
+    return null;
+  });
+  if (!advice) return;
+  const { data: trip } = await client.models.Trip.get({ id: tripId });
+  if (!trip || ((parseJson(trip.alerts) as unknown[] | null) ?? []).length !== version) return;
+  await client.models.Trip.update({ id: tripId, advice: JSON.stringify(advice) });
 }
 
 async function stopTrip(id: string) {
@@ -356,7 +373,10 @@ function atKm(path: [number, number, number][], km: number): [number, number] | 
 
 // ---------------- the check ----------------
 
-async function checkTrip(tripId: string, note: string | null = null) {
+async function checkTrip(tripId: string, note: string | null = null, adviceElsewhere: string | null = null) {
+  const t0 = Date.now();
+  const took: Record<string, number> = {};
+  const lap = (k: string) => (took[k] = Date.now() - t0);
   const { data: trip } = await client.models.Trip.get({ id: tripId });
   if (!trip || trip.status !== "watching") {
     await deleteSchedule(tripId);
@@ -372,6 +392,7 @@ async function checkTrip(tripId: string, note: string | null = null) {
   try {
     const runA = await getRun(trip.trainA, trip.startDateA!, clock);
     const runB = await getRun(trip.trainB, trip.startDateB!, clock);
+    lap("runs");
     const startA = parseNtesDate(trip.startDateA!);
     const history = (await getHistory(trip.trainA, trip.startDateA!)).filter(
       (h) => parseNtesDate(h.startDate) < startA,
@@ -413,10 +434,12 @@ async function checkTrip(tripId: string, note: string | null = null) {
         : [];
 
     // Real fog on the way, from airport weather reports. Nice to have: never breaks a check.
+    lap("plan");
     const fog = await fogReport(runA, runB, trip, p, clock).catch((e) => {
       console.error("fog failed", e);
       return null;
     });
+    lap("fog");
 
     // Alert when the risk goes up past anything already sent, and once more if it clears after a warning.
     const alerts: any[] = parseJson(trip.alerts) ?? [];
@@ -470,13 +493,20 @@ async function checkTrip(tripId: string, note: string | null = null) {
 
     // "What should I do?" takes ~9 s, so it comes after the page has the new estimate.
     // Capped per hour across all trips; on failure the page just shows no advice box.
+    lap("saved");
     if ((escalated || cleared) && (await countHit("advice", 3600)) <= 20) {
-      const advice = await writeAdvice(adviceFacts(trip, p, alternatives, stayOn, fog, now)).catch((e) => {
-        console.error("advice failed", (e as Error).message);
-        return null;
-      });
-      if (advice) await client.models.Trip.update({ id: trip.id, advice: JSON.stringify(advice) });
+      const facts = adviceFacts(trip, p, alternatives, stayOn, fog, now);
+      const version = alerts.length;
+      let sent = false;
+      if (adviceElsewhere) {
+        sent = await lambda
+          .send(new InvokeCommand({ FunctionName: adviceElsewhere, InvocationType: "Event", Payload: JSON.stringify({ action: "advice", tripId: trip.id, facts, version }) }))
+          .then(() => true, (e) => (console.error("advice hand-off failed", (e as Error).message), false));
+      }
+      if (!sent) await adviceFor(trip.id, facts, version);
+      lap("advice");
     }
+    console.log("check", JSON.stringify({ tripId, mode: trip.mode, took }));
   } catch (e) {
     console.error("check failed", tripId, e);
     await client.models.Trip.update({

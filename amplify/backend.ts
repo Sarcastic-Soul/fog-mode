@@ -62,6 +62,14 @@ fn.addToRolePolicy(
 );
 // Counting active trips (a cap against abuse of the public API). ListSchedules can't be scoped.
 fn.addToRolePolicy(new iam.PolicyStatement({ actions: ["scheduler:ListSchedules"], resources: ["*"] }));
+// The first check hands its advice to a second, async run of the same function (name pattern,
+// not fn.functionArn, to avoid a dependency loop between the function and its own role).
+fn.addToRolePolicy(
+  new iam.PolicyStatement({
+    actions: ["lambda:InvokeFunction"],
+    resources: [`arn:aws:lambda:${stack.region}:${stack.account}:function:amplify-fogmode-*-fogengine*`],
+  }),
+);
 // "What should I do?" advice: Kimi K3 on Amazon Bedrock, India inference profile only.
 fn.addToRolePolicy(
   new iam.PolicyStatement({
