@@ -285,7 +285,7 @@ function TripView({ id }: { id: string }) {
   );
 }
 
-/** What to do now, in English or Hindi. Written by Claude on Amazon Bedrock from the numbers on this page. */
+/** What to do now, in English or Hindi. Written by an LLM on Amazon Bedrock (Kimi K3) from the numbers on this page. */
 function AdviceBox({ a }: { a: Advice }) {
   const [lang, setLang] = useState<"en" | "hi">(() => (navigator.language?.startsWith("hi") ? "hi" : "en"));
   const t = a[lang];
@@ -305,7 +305,7 @@ function AdviceBox({ a }: { a: Advice }) {
         ))}
       </ol>
       <p className="muted small" lang="en">
-        Written by Claude on Amazon Bedrock from the estimates on this page, at {clock(a.at)}. Check the station display before you act.
+        Written by Kimi K3 on Amazon Bedrock from the estimates on this page, at {clock(a.at)}. Check the station display before you act.
       </p>
     </section>
   );

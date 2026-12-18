@@ -13,7 +13,7 @@ import { env } from "$amplify/env/fog-engine";
 import type { Schema } from "../../data/resource";
 import { cached, countHit, getBetween, getBoard, getFog, getHistory, getPushSubs, getRun, getSchedule, getTrainInfo, putPushSubs, recordedRunIds, recordedRunNear, type Clock } from "../../lib/source";
 import { parseSubscription, sendPush, type PushSub } from "../../lib/push";
-import { writeAdvice, type Advice } from "../../lib/advice";
+import { writeAdvice } from "../../lib/advice";
 import { fogAhead, stationPos } from "../../lib/fog";
 import { predict, type Prediction, type Risk } from "../../lib/predict";
 import { findAlternatives, stayOnOptions, planTrip, type StayOn } from "../../lib/trip";
@@ -424,16 +424,7 @@ async function checkTrip(tripId: string, note: string | null = null) {
     const lastAlert = alerts[alerts.length - 1];
     const escalated = RISK_ORDER[p.risk] >= 1 && RISK_ORDER[p.risk] > maxAlerted;
     const cleared = maxAlerted >= 1 && RISK_ORDER[p.risk] === 0 && lastAlert && RISK_ORDER[lastAlert.risk] >= 1;
-    let advice: Advice | null = parseJson(trip.advice) ?? null;
     if (escalated || cleared) {
-      // A plain "what should I do?" from Claude on Bedrock. Capped per hour across all trips;
-      // if it fails or is capped, the page simply shows no advice box.
-      if ((await countHit("advice", 3600)) <= 60) {
-        advice = await writeAdvice(adviceFacts(trip, p, alternatives, stayOn, fog, now)).catch((e) => {
-          console.error("advice failed", (e as Error).message);
-          return advice;
-        });
-      }
       const text = alertText(trip, p, alternatives, stayOn);
       alerts.push({ at: now, risk: p.risk, text });
       // A failed email or push must not stop the page from updating.
@@ -469,12 +460,23 @@ async function checkTrip(tripId: string, note: string | null = null) {
       clockNow: now,
       track: JSON.stringify(track),
       fog: fog ? JSON.stringify(fog) : trip.fog ?? null,
-      advice: advice ? JSON.stringify(advice) : null,
       actualArrival: p.a.arrived ? p.a.predEta : trip.actualArrival ?? null,
       status: done ? "done" : "watching",
       message: done ? doneMessage(p) : note,
+      // New risk level: drop the old advice now; the new one follows a few seconds later.
+      ...(escalated || cleared ? { advice: null } : {}),
     });
     if (done) await deleteSchedule(trip.id);
+
+    // "What should I do?" takes ~9 s, so it comes after the page has the new estimate.
+    // Capped per hour across all trips; on failure the page just shows no advice box.
+    if ((escalated || cleared) && (await countHit("advice", 3600)) <= 20) {
+      const advice = await writeAdvice(adviceFacts(trip, p, alternatives, stayOn, fog, now)).catch((e) => {
+        console.error("advice failed", (e as Error).message);
+        return null;
+      });
+      if (advice) await client.models.Trip.update({ id: trip.id, advice: JSON.stringify(advice) });
+    }
   } catch (e) {
     console.error("check failed", tripId, e);
     await client.models.Trip.update({
@@ -601,7 +603,7 @@ function adviceFacts(
       changeTimeAllowedMin: p.transferMin,
       platform: p.b.platform,
     },
-    destination: trip.destination ?? null,
+    destination: nice(trip.destinationName) || trip.destination || null,
     reasons: p.reasons,
     worstFogAhead: worst ? `${worst.place}: ${worst.visM} m visibility` : null,
     stayOnFirstTrain: stayOn.map((o) =>

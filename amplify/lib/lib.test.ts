@@ -5,6 +5,7 @@ import { parseBetween, parseBoard, parseRun, parseSchedule, parseTrainInfo } fro
 import { predict } from "./predict";
 import { fogAhead, latestAt, parseMetars, stationPos, visibilityM } from "./fog";
 import { findAlternatives, planTrip, stayOnOptions } from "./trip";
+import { parseAdvice } from "./advice";
 import type { Run, Stop } from "./parse";
 import { fmtClock, ist, parseClockNear, parseDayMonTime, parseDelay, MIN } from "./time";
 
@@ -211,5 +212,19 @@ describe("staying on train A", () => {
   it("says when A itself goes to the destination", () => {
     const out = stayOnOptions({ ...base, destination: "D", aDelayMin: 30 });
     expect(out[0]).toMatchObject({ kind: "destination", code: "D", aArr: t0 + 150 * MIN });
+  });
+});
+
+describe("advice reply", () => {
+  const ok = { en: { headline: "Uncertain.", steps: ["Stay on.", ""] }, hi: { headline: "पक्का नहीं।", steps: ["बने रहें।"] } };
+  it("takes the JSON out of extra text and drops empty steps", () => {
+    const a = parseAdvice("Here you go:\n" + JSON.stringify(ok) + "\nThanks");
+    expect(a?.en.steps).toEqual(["Stay on."]);
+    expect(a?.hi.headline).toBe("पक्का नहीं।");
+  });
+  it("rejects replies missing a language or with no steps", () => {
+    expect(parseAdvice(JSON.stringify({ en: ok.en }))).toBeNull();
+    expect(parseAdvice(JSON.stringify({ en: ok.en, hi: { headline: "x", steps: [] } }))).toBeNull();
+    expect(parseAdvice("not json")).toBeNull();
   });
 });

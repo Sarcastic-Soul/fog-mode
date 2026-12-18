@@ -1,43 +1,31 @@
-// "What should I do?": a short plan in English and Hindi, written by Claude on Amazon Bedrock
-// from the numbers Fog Mode already worked out. Claude only words the advice: every time,
+// "What should I do?": a short plan in English and Hindi, written by an LLM on Amazon Bedrock
+// from the numbers Fog Mode already worked out. The model only words the advice: every time,
 // train and chance comes from the facts we pass in, and the prompt forbids adding others.
-// Called only when the risk goes up (the same moment an alert goes out), so a trip costs
-// a few cents at most.
-import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
-import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
+//
+// Model choice (bake-off, 18 Dec 2026, scripts/advice-bakeoff.mts, two recorded fog nights):
+// Kimi K3 was the only one of 8 usable models with no factual slips in 8 runs. It never offered
+// a train that leaves before you can get there, and it wrote clean, natural Hindi. Qwen3 235B,
+// DeepSeek V3.2, Mistral Large 3, Gemma 3 and Nova Pro offered an impossible train;
+// gpt-oss-120b misspelt station names in Hindi. Called through the India inference profile,
+// so requests stay in ap-south-1 / ap-south-2.
+// Cost about $0.05 a call; only called when the risk goes up or clears.
+import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
 
-export const ADVICE_MODEL = "anthropic.claude-opus-5-5";
+export const ADVICE_MODEL = "in.moonshotai.kimi-k3";
 
+export interface AdviceText {
+  headline: string;
+  steps: string[];
+}
 export interface Advice {
-  en: { headline: string; steps: string[] };
-  hi: { headline: string; steps: string[] };
+  en: AdviceText;
+  hi: AdviceText;
   model: string;
   at: number;
 }
 
-const SCHEMA = {
-  type: "object",
-  additionalProperties: false,
-  required: ["en", "hi"],
-  properties: {
-    en: {
-      type: "object",
-      additionalProperties: false,
-      required: ["headline", "steps"],
-      properties: { headline: { type: "string" }, steps: { type: "array", items: { type: "string" } } },
-    },
-    hi: {
-      type: "object",
-      additionalProperties: false,
-      required: ["headline", "steps"],
-      properties: { headline: { type: "string" }, steps: { type: "array", items: { type: "string" } } },
-    },
-  },
-} as const;
-
-const SYSTEM = `You help a train passenger in India whose first train is running late in winter fog and who may miss a connecting train.
+export const ADVICE_SYSTEM = `You help a train passenger in India whose first train is running late in winter fog and who may miss a connecting train.
 You get the facts as JSON: estimates, chances and options already worked out by a model. Turn them into what the passenger should do now.
-
 Rules:
 - Use only the facts given. Never invent trains, times, platforms, fares, rules or phone numbers. If a fact is missing, leave it out.
 - Times are 24-hour IST, exactly as given.
@@ -46,28 +34,50 @@ Rules:
 - Prefer, in this order: staying on the first train if an option says that works; then the earliest alternative; mention crossing to another station only with the time allowed.
 - If the connection still looks fine, say so and say what to watch for; do not tell them to change plans.
 - If the chance of missing is 30-70%, say it is uncertain and give a fallback.
-- Write the same advice twice: "en" in English, "hi" in simple, natural Hindi (Devanagari) as people speak it at a station; keep train numbers and times in digits.`;
+- Write the same advice twice: "en" in English, "hi" in simple, natural Hindi (Devanagari) as people speak it at a station; keep train numbers and times in digits. In Hindi, write station and train names in Devanagari too (नई दिल्ली, पुष्पक एक्सप्रेस), not in English letters.
+Reply with only a JSON object, no other text: {"en":{"headline":"...","steps":["..."]},"hi":{"headline":"...","steps":["..."]}}`;
 
-let client: AnthropicBedrockMantle | null = null;
-
-export async function writeAdvice(facts: unknown): Promise<Advice | null> {
-  client ??= new AnthropicBedrockMantle({ awsRegion: process.env.AWS_REGION, timeout: 25_000, maxRetries: 1 });
-  const res = await client.messages.parse({
-    model: ADVICE_MODEL,
-    max_tokens: 4000,
-    output_config: { effort: "low", format: jsonSchemaOutputFormat(SCHEMA) },
-    system: SYSTEM,
-    messages: [{ role: "user", content: JSON.stringify(facts) }],
-  });
-  if (res.stop_reason !== "end_turn" || !res.parsed_output) {
-    console.error("advice not usable", res.stop_reason);
+/** Pulls the JSON object out of the reply and checks its shape. Null if it isn't usable. */
+export function parseAdvice(text: string): { en: AdviceText; hi: AdviceText } | null {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  let v: unknown;
+  try {
+    v = JSON.parse(text.slice(start, end + 1));
+  } catch {
     return null;
   }
-  const out = res.parsed_output;
-  const clip = (s: { headline: string; steps: string[] }) => ({
-    headline: s.headline.slice(0, 200),
-    steps: s.steps.slice(0, 4).map((x) => x.slice(0, 300)),
-  });
-  console.log("advice tokens", res.usage.input_tokens, res.usage.output_tokens);
-  return { en: clip(out.en), hi: clip(out.hi), model: ADVICE_MODEL, at: Date.now() };
+  const part = (x: unknown): AdviceText | null => {
+    const o = x as Partial<AdviceText> | undefined;
+    if (!o || typeof o.headline !== "string" || !Array.isArray(o.steps)) return null;
+    const steps = o.steps.filter((s): s is string => typeof s === "string" && s.trim() !== "");
+    if (!o.headline.trim() || steps.length === 0) return null;
+    return { headline: o.headline.trim().slice(0, 200), steps: steps.slice(0, 4).map((s) => s.trim().slice(0, 300)) };
+  };
+  const en = part((v as { en?: unknown })?.en);
+  const hi = part((v as { hi?: unknown })?.hi);
+  return en && hi ? { en, hi } : null;
+}
+
+let client: BedrockRuntimeClient | null = null;
+
+export async function writeAdvice(facts: unknown): Promise<Advice | null> {
+  client ??= new BedrockRuntimeClient({ region: process.env.AWS_REGION });
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const res = await client.send(
+      new ConverseCommand({
+        modelId: ADVICE_MODEL,
+        system: [{ text: ADVICE_SYSTEM }],
+        messages: [{ role: "user", content: [{ text: JSON.stringify(facts) }] }],
+        inferenceConfig: { maxTokens: 6000 },
+      }),
+      { abortSignal: AbortSignal.timeout(25_000) },
+    );
+    const text = (res.output?.message?.content ?? []).map((c) => c.text ?? "").join("");
+    const parsed = parseAdvice(text);
+    console.log("advice", { attempt, ok: !!parsed, stop: res.stopReason, out: res.usage?.outputTokens, ms: res.metrics?.latencyMs });
+    if (parsed) return { ...parsed, model: ADVICE_MODEL, at: Date.now() };
+  }
+  return null;
 }
