@@ -1,0 +1,1309 @@
+{
+ "TrainNameHindi": "नुदिल्ली हाबरा राजधानी इक्सप्रेस",
+ "Destination": "HWH",
+ "TrainNumber": "12302",
+ "excpMonths": "Dec-2026",
+ "TrainName": "HWH RAJDHANI",
+ "SourceNameHindi": "नई दिल्ली",
+ "AlertMsg": "",
+ "SourceName": "NEW DELHI",
+ "DaysOfRun": "Mon,Tue,Wed,Thu,Sat,Sun",
+ "SchArr": [
+  {
+   "SC": false,
+   "RS": true,
+   "DV": false,
+   "ExcpFlag": true,
+   "SchDate": "17-Dec-2026",
+   "ExcpMsg": "[Train is Rescheduled, Now it will start from Train Source: NEW DELHI(NDLS) at 20:00 17-Dec (03:10 hrs. late)]",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "19-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "20-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "21-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "22-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "23-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "24-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": true,
+   "ExcpFlag": true,
+   "SchDate": "26-Dec-2026",
+   "ExcpMsg": "[Train is Diverted between: NEW DELHI(NDLS)  to SAHIBABAD(SBB)]",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "27-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "28-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "29-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "30-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "31-Dec-2026",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "02-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "03-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "04-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "05-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "06-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "07-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "09-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "10-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "11-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "12-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "13-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "14-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "16-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "17-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "18-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "19-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "20-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "21-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "23-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "24-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "25-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "26-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "27-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "28-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "30-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "31-Jan-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "01-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "02-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "03-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "04-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "06-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "07-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "08-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "09-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "10-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "11-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "13-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "14-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "15-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "16-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "17-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "18-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "20-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "21-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "22-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "23-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "24-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "25-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "27-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "28-Feb-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "01-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "02-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "03-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "04-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "06-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "07-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "08-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "09-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "10-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "11-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "13-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "14-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "15-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "16-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "17-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "18-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "20-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "21-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "22-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "23-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "24-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "25-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "27-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "28-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "29-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "30-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "31-Mar-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "01-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "03-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "04-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "05-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "06-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "07-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "08-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "10-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "11-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "12-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "13-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "14-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "15-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "17-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "18-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "19-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "20-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "21-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "22-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "24-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "25-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "26-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "27-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "28-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "29-Apr-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "01-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "02-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "03-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "04-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "05-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "06-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "08-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "09-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "10-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "11-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "12-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "13-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "15-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  },
+  {
+   "SC": false,
+   "RS": false,
+   "DV": false,
+   "ExcpFlag": false,
+   "SchDate": "16-May-2027",
+   "ExcpMsg": "",
+   "EC": false,
+   "DC": false
+  }
+ ],
+ "Source": "NDLS",
+ "AlertMsgHindi": "",
+ "DestinationName": "HOWRAH JN",
+ "firstDate": 20261217,
+ "DestinationNameHindi": "हावड़ा जं",
+ "lastDate": 20261226
+}

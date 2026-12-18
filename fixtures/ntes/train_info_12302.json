@@ -1,0 +1,39 @@
+{
+ "TrainNameHindi": "नुदिल्ली हाबरा राजधानी इक्सप्रेस",
+ "DstnNameHindi": "हावड़ा जं",
+ "AlertMsgHindi": "",
+ "TrainNo": "12302",
+ "TrainName": "HWH RAJDHANI",
+ "Src": "NDLS",
+ "DstnName": "HOWRAH JN",
+ "AlertMsg": "",
+ "SrcNameHindi": "नई दिल्ली",
+ "Dstn": "HWH",
+ "SrcName": "NEW DELHI",
+ "vInstanceList": [
+  {
+   "excpMsg": "[Train is Rescheduled, Now it will start from Train Source: NEW DELHI(NDLS) at 20:00 17-Dec (03:10 hrs. late) (Tentative)]",
+   "trainStatus": 1,
+   "trainPosition": "Departed from CHAMROLA(CMR) at 22:44 17-Dec",
+   "startDate": "17-Dec-2026"
+  },
+  {
+   "excpMsg": "",
+   "trainStatus": 2,
+   "trainPosition": "Arrived at HOWRAH JN(HWH) at 10:06 17-Dec (Delay: 00:11)",
+   "startDate": "16-Dec-2026"
+  },
+  {
+   "excpMsg": "",
+   "trainStatus": 2,
+   "trainPosition": "Arrived at HOWRAH JN(HWH) at 10:02 16-Dec (Delay: 00:07)",
+   "startDate": "15-Dec-2026"
+  },
+  {
+   "excpMsg": "",
+   "trainStatus": 2,
+   "trainPosition": "Arrived at HOWRAH JN(HWH) at 10:11 15-Dec (Delay: 00:16)",
+   "startDate": "14-Dec-2026"
+  }
+ ]
+}

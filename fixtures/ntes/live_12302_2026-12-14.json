@@ -1,0 +1,2537 @@
+{
+ "DSTNN": "HOWRAH JN",
+ "STNS": [
+  {
+   "STA": "Source",
+   "DF": 0,
+   "STD": "16:50 14-Dec",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 0,
+   "ETD_UA_FLAG": 0,
+   "SC": "NDLS",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": false,
+   "ETA_UA_FLAG": 0,
+   "SHN": "नई दिल्ली",
+   "SN": "NEW DELHI",
+   "ISD": true,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "",
+   "WTTSTNS": [
+    {
+     "SC": "CSB",
+     "STA": "16:55",
+     "STD": "16:55",
+     "DIST": 1,
+     "SHN": "शिवाजी ब्रिज",
+     "SN": "SHIVAJI BRIDGE",
+     "SrWTT": 2
+    },
+    {
+     "SC": "TKJ",
+     "STA": "16:58",
+     "STD": "16:58",
+     "DIST": 3,
+     "SHN": "तिलक ब्रिज",
+     "SN": "TILAK BRIDGE",
+     "SrWTT": 3
+    },
+    {
+     "SC": "MWC",
+     "STA": "17:02",
+     "STD": "17:02",
+     "DIST": 9,
+     "SHN": "मण्डावली चन्द्र विहार हाल्ट",
+     "SN": "MANDAWALI CHANDER VIHAR HALT",
+     "SrWTT": 4
+    },
+    {
+     "SC": "ANVR",
+     "STA": "17:04",
+     "STD": "17:04",
+     "DIST": 13,
+     "SHN": "आनंद विहार",
+     "SN": "ANAND VIHAR",
+     "SrWTT": 5
+    },
+    {
+     "SC": "CNJ",
+     "STA": "17:06",
+     "STD": "17:06",
+     "DIST": 15,
+     "SHN": "चन्द्र नगर हाल्ट",
+     "SN": "CHANDER NAGAR HALT",
+     "SrWTT": 6
+    },
+    {
+     "SC": "DSBP",
+     "STA": "17:07",
+     "STD": "17:07",
+     "DIST": 15,
+     "SHN": "दिल्ली शाहदरा बी पैनल",
+     "SN": "DELHI SHAHDARA B PANEL",
+     "SrWTT": 7
+    },
+    {
+     "SC": "SBB",
+     "STA": "17:12",
+     "STD": "17:12",
+     "DIST": 19,
+     "SHN": "साहिबाबाद",
+     "SN": "SAHIBABAD",
+     "SrWTT": 8
+    },
+    {
+     "SC": "GZB",
+     "STA": "17:21",
+     "STD": "17:21",
+     "DIST": 26,
+     "SHN": "गाजियाबाद",
+     "SN": "GHAZIABAD",
+     "SrWTT": 9
+    },
+    {
+     "SC": "CYZ",
+     "STA": "17:30",
+     "STD": "17:30",
+     "DIST": 29,
+     "SHN": "चिपियाना बुज़ुर्ग",
+     "SN": "CHIPYANA BUZURG",
+     "SrWTT": 10
+    },
+    {
+     "SC": "MIU",
+     "STA": "17:33",
+     "STD": "17:33",
+     "DIST": 36,
+     "SHN": "मारीपत",
+     "SN": "MARIPAT",
+     "SrWTT": 11
+    },
+    {
+     "SC": "DER",
+     "STA": "17:36",
+     "STD": "17:36",
+     "DIST": 42,
+     "SHN": "दादरी",
+     "SN": "DADRI",
+     "SrWTT": 12
+    },
+    {
+     "SC": "BRKY",
+     "STA": "17:38",
+     "STD": "17:38",
+     "DIST": 47,
+     "SHN": "बोराकी",
+     "SN": "BORAKI",
+     "SrWTT": 13
+    },
+    {
+     "SC": "AJR",
+     "STA": "17:41",
+     "STD": "17:41",
+     "DIST": 52,
+     "SHN": "अजायबपुर",
+     "SN": "AJAIBPUR",
+     "SrWTT": 14
+    },
+    {
+     "SC": "DKDE",
+     "STA": "17:45",
+     "STD": "17:45",
+     "DIST": 60,
+     "SHN": "दनकौर",
+     "SN": "DANKAUR",
+     "SrWTT": 15
+    },
+    {
+     "SC": "FPMP",
+     "STA": "17:47",
+     "STD": "17:47",
+     "DIST": 65,
+     "SHN": "फतेहपुर मकरंदपुर",
+     "SN": "FATEHPUR MAKRANDPUR",
+     "SrWTT": 16
+    },
+    {
+     "SC": "WAIR",
+     "STA": "17:49",
+     "STD": "17:49",
+     "DIST": 69,
+     "SHN": "वैर",
+     "SN": "WAIR",
+     "SrWTT": 17
+    },
+    {
+     "SC": "CHL",
+     "STA": "17:51",
+     "STD": "17:51",
+     "DIST": 74,
+     "SHN": "चोला",
+     "SN": "CHOLA",
+     "SrWTT": 18
+    },
+    {
+     "SC": "GNRL",
+     "STA": "17:54",
+     "STD": "17:54",
+     "DIST": 78,
+     "SHN": "गंगरौल हॉल्ट",
+     "SN": "GANGRAUL HALT",
+     "SrWTT": 19
+    },
+    {
+     "SC": "SKQ",
+     "STA": "17:56",
+     "STD": "17:56",
+     "DIST": 83,
+     "SHN": "सिकंदरपुर",
+     "SN": "SIKANDARPUR",
+     "SrWTT": 20
+    },
+    {
+     "SC": "KRJ",
+     "STA": "17:59",
+     "STD": "17:59",
+     "DIST": 88,
+     "SHN": "खुर्जा जं.",
+     "SN": "KHURJA JN",
+     "SrWTT": 21
+    },
+    {
+     "SC": "KAMP",
+     "STA": "18:02",
+     "STD": "18:02",
+     "DIST": 95,
+     "SHN": "कमलपुर",
+     "SN": "KAMALPUR",
+     "SrWTT": 22
+    },
+    {
+     "SC": "DAR",
+     "STA": "18:04",
+     "STD": "18:04",
+     "DIST": 99,
+     "SHN": "डांवर",
+     "SN": "DANWAR",
+     "SrWTT": 23
+    },
+    {
+     "SC": "SOM",
+     "STA": "18:09",
+     "STD": "18:09",
+     "DIST": 110,
+     "SHN": "सोमना",
+     "SN": "SOMNA",
+     "SrWTT": 24
+    },
+    {
+     "SC": "KLA",
+     "STA": "18:14",
+     "STD": "18:14",
+     "DIST": 120,
+     "SHN": "कुलवा",
+     "SN": "KULWA",
+     "SrWTT": 25
+    },
+    {
+     "SC": "MWUE",
+     "STA": "18:17",
+     "STD": "18:17",
+     "DIST": 125,
+     "SHN": "महरावल",
+     "SN": "MAHRAWAL",
+     "SrWTT": 26
+    },
+    {
+     "SC": "ALJN",
+     "STA": "18:22",
+     "STD": "18:22",
+     "DIST": 132,
+     "SHN": "अलीगढ़ जं",
+     "SN": "ALIGARH JN",
+     "SrWTT": 27
+    },
+    {
+     "SC": "DAQ",
+     "STA": "18:29",
+     "STD": "18:29",
+     "DIST": 139,
+     "SHN": "दाऊद खाँ",
+     "SN": "DAUD KHAN",
+     "SrWTT": 28
+    },
+    {
+     "SC": "MXK",
+     "STA": "18:32",
+     "STD": "18:32",
+     "DIST": 146,
+     "SHN": "मंद्रक",
+     "SN": "MANDRAK",
+     "SrWTT": 29
+    },
+    {
+     "SC": "SNS",
+     "STA": "18:35",
+     "STD": "18:35",
+     "DIST": 153,
+     "SHN": "सासनी",
+     "SN": "SASNI",
+     "SrWTT": 30
+    },
+    {
+     "SC": "HRS",
+     "STA": "18:40",
+     "STD": "18:40",
+     "DIST": 162,
+     "SHN": "हाथरस जं.",
+     "SN": "HATHRAS JN",
+     "SrWTT": 31
+    },
+    {
+     "SC": "PORA",
+     "STA": "18:45",
+     "STD": "18:45",
+     "DIST": 172,
+     "SHN": "पोरा",
+     "SN": "PORA",
+     "SrWTT": 32
+    },
+    {
+     "SC": "JLS",
+     "STA": "18:49",
+     "STD": "18:49",
+     "DIST": 182,
+     "SHN": "जलेसर रोड",
+     "SN": "JALESAR ROAD",
+     "SrWTT": 33
+    },
+    {
+     "SC": "CMR",
+     "STA": "18:52",
+     "STD": "18:52",
+     "DIST": 188,
+     "SHN": "चमरोला",
+     "SN": "CHAMROLA",
+     "SrWTT": 34
+    },
+    {
+     "SC": "BRN",
+     "STA": "18:56",
+     "STD": "18:56",
+     "DIST": 195,
+     "SHN": "बारहन",
+     "SN": "BARHAN JN",
+     "SrWTT": 35
+    },
+    {
+     "SC": "MTI",
+     "STA": "19:00",
+     "STD": "19:00",
+     "DIST": 203,
+     "SHN": "मितावली",
+     "SN": "MITAWALI",
+     "SrWTT": 36
+    },
+    {
+     "SC": "WSC",
+     "STA": "19:17",
+     "STD": "19:17",
+     "DIST": 206,
+     "SHN": "वेस्ट साइड केबिन",
+     "SN": "WEST SIDE CABIN",
+     "SrWTT": 37
+    },
+    {
+     "SC": "TDL",
+     "STA": "19:21",
+     "STD": "19:21",
+     "DIST": 210,
+     "SHN": "टूंडला जं.",
+     "SN": "TUNDLA JN",
+     "SrWTT": 38
+    },
+    {
+     "SC": "HNG",
+     "STA": "19:28",
+     "STD": "19:28",
+     "DIST": 218,
+     "SHN": "हिरनगाँव",
+     "SN": "HIRANGAON",
+     "SrWTT": 39
+    },
+    {
+     "SC": "FZD",
+     "STA": "19:31",
+     "STD": "19:31",
+     "DIST": 226,
+     "SHN": "फिरोजाबाद",
+     "SN": "FIROZABAD",
+     "SrWTT": 40
+    },
+    {
+     "SC": "MNR",
+     "STA": "19:37",
+     "STD": "19:37",
+     "DIST": 236,
+     "SHN": "मक्खनपुर",
+     "SN": "MAKKHANPUR",
+     "SrWTT": 41
+    },
+    {
+     "SC": "SKB",
+     "STA": "19:43",
+     "STD": "19:43",
+     "DIST": 246,
+     "SHN": "शिकोहाबाद जं.",
+     "SN": "SHIKOHABAD JN",
+     "SrWTT": 42
+    },
+    {
+     "SC": "KAA",
+     "STA": "19:48",
+     "STD": "19:48",
+     "DIST": 257,
+     "SHN": "कौरारा",
+     "SN": "KAURARA",
+     "SrWTT": 43
+    },
+    {
+     "SC": "BDN",
+     "STA": "19:53",
+     "STD": "19:53",
+     "DIST": 266,
+     "SHN": "भादन",
+     "SN": "BHADAN",
+     "SrWTT": 44
+    },
+    {
+     "SC": "BBL",
+     "STA": "19:58",
+     "STD": "19:58",
+     "DIST": 277,
+     "SHN": "बलराई",
+     "SN": "BALRAI",
+     "SrWTT": 45
+    },
+    {
+     "SC": "JGR",
+     "STA": "20:02",
+     "STD": "20:02",
+     "DIST": 285,
+     "SHN": "जसवंतनगर",
+     "SN": "JASWANTNAGAR",
+     "SrWTT": 46
+    },
+    {
+     "SC": "SB",
+     "STA": "20:06",
+     "STD": "20:06",
+     "DIST": 293,
+     "SHN": "सराय भोपत",
+     "SN": "SARAI BHOPAT",
+     "SrWTT": 47
+    },
+    {
+     "SC": "ETW",
+     "STA": "20:10",
+     "STD": "20:10",
+     "DIST": 301,
+     "SHN": "इटावा जं.",
+     "SN": "ETAWAH JN",
+     "SrWTT": 48
+    },
+    {
+     "SC": "EKL",
+     "STA": "20:15",
+     "STD": "20:15",
+     "DIST": 311,
+     "SHN": "इकदिल",
+     "SN": "EKDIL",
+     "SrWTT": 49
+    },
+    {
+     "SC": "BNT",
+     "STA": "20:20",
+     "STD": "20:20",
+     "DIST": 321,
+     "SHN": "भरथाना",
+     "SN": "BHARTHANA",
+     "SrWTT": 50
+    },
+    {
+     "SC": "SHW",
+     "STA": "20:25",
+     "STD": "20:25",
+     "DIST": 332,
+     "SHN": "समहों",
+     "SN": "SAMHON",
+     "SrWTT": 51
+    },
+    {
+     "SC": "GHSR",
+     "STA": "20:26",
+     "STD": "20:26",
+     "DIST": 335,
+     "SHN": "घसारा हॉल्ट",
+     "SN": "GHASARA HALT",
+     "SrWTT": 52
+    },
+    {
+     "SC": "ULD",
+     "STA": "20:29",
+     "STD": "20:29",
+     "DIST": 341,
+     "SHN": "अछलदा",
+     "SN": "ACHALDA",
+     "SrWTT": 53
+    },
+    {
+     "SC": "PATA",
+     "STA": "20:33",
+     "STD": "20:33",
+     "DIST": 349,
+     "SHN": "पाटा",
+     "SN": "PATA",
+     "SrWTT": 54
+    },
+    {
+     "SC": "PHD",
+     "STA": "20:37",
+     "STD": "20:37",
+     "DIST": 358,
+     "SHN": "फफूंद",
+     "SN": "PHAPHUND",
+     "SrWTT": 55
+    },
+    {
+     "SC": "KNS",
+     "STA": "20:41",
+     "STD": "20:41",
+     "DIST": 367,
+     "SHN": "कंचौसी",
+     "SN": "KANCHAUSI",
+     "SrWTT": 56
+    },
+    {
+     "SC": "PJY",
+     "STA": "20:44",
+     "STD": "20:44",
+     "DIST": 372,
+     "SHN": "परजनी",
+     "SN": "PARA JANI HALT",
+     "SrWTT": 57
+    },
+    {
+     "SC": "JJK",
+     "STA": "20:47",
+     "STD": "20:47",
+     "DIST": 378,
+     "SHN": "झिंझक",
+     "SN": "JHINJHAK",
+     "SrWTT": 58
+    },
+    {
+     "SC": "AAP",
+     "STA": "20:51",
+     "STD": "20:51",
+     "DIST": 388,
+     "SHN": "अम्बियापुर",
+     "SN": "AMBIAPUR",
+     "SrWTT": 59
+    },
+    {
+     "SC": "RURA",
+     "STA": "20:56",
+     "STD": "20:56",
+     "DIST": 396,
+     "SHN": "रूरा",
+     "SN": "RURA",
+     "SrWTT": 60
+    },
+    {
+     "SC": "PTRA",
+     "STA": "20:58",
+     "STD": "20:58",
+     "DIST": 400,
+     "SHN": "पतरा",
+     "SN": "PATRA",
+     "SrWTT": 61
+    },
+    {
+     "SC": "RMW",
+     "STA": "20:59",
+     "STD": "20:59",
+     "DIST": 404,
+     "SHN": "रोशन मऊ",
+     "SN": "ROSHAN MAU",
+     "SrWTT": 62
+    },
+    {
+     "SC": "MTO",
+     "STA": "21:01",
+     "STD": "21:01",
+     "DIST": 408,
+     "SHN": "मैथा",
+     "SN": "MAITHA",
+     "SrWTT": 63
+    },
+    {
+     "SC": "BPU",
+     "STA": "21:06",
+     "STD": "21:06",
+     "DIST": 418,
+     "SHN": "भाऊपुर",
+     "SN": "BHAUPUR",
+     "SrWTT": 64
+    },
+    {
+     "SC": "PNKD",
+     "STA": "21:12",
+     "STD": "21:12",
+     "DIST": 430,
+     "SHN": "पनकी धाम",
+     "SN": "PANKI DHAM",
+     "SrWTT": 65
+    },
+    {
+     "SC": "GOY",
+     "STA": "21:17",
+     "STD": "21:17",
+     "DIST": 437,
+     "SHN": "गोविंदपुरी",
+     "SN": "GOVINDPURI",
+     "SrWTT": 66
+    },
+    {
+     "SC": "GMC",
+     "STA": "21:20",
+     "STD": "21:20",
+     "DIST": 439,
+     "SHN": "कानपुर गुड्स मार्शलिंग यार्ड",
+     "SN": "KANPUR GOODS MARSHAL",
+     "SrWTT": 67
+    }
+   ],
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "Source",
+   "arrPWDCoachPosition": "",
+   "ETD": "16:50 14-Dec",
+   "DDEP": "On Time",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "14",
+   "SrWTT": 1,
+   "Sr": "1"
+  },
+  {
+   "STA": "21:30 14-Dec",
+   "DF": 0,
+   "STD": "21:35 14-Dec",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 441,
+   "ETD_UA_FLAG": 0,
+   "SC": "CNB",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": true,
+   "ETA_UA_FLAG": 0,
+   "SHN": "कानपुर सैंट्रल",
+   "SN": "KANPUR CENTRAL",
+   "ISD": true,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "00:20",
+   "WTTSTNS": [
+    {
+     "SC": "CNBI",
+     "STA": "21:57",
+     "STD": "21:57",
+     "DIST": 445,
+     "SHN": "चन्दारी",
+     "SN": "CHANDARI",
+     "SrWTT": 69
+    },
+    {
+     "SC": "CHK",
+     "STA": "22:01",
+     "STD": "22:01",
+     "DIST": 452,
+     "SHN": "चकेरी",
+     "SN": "CHAKERI",
+     "SrWTT": 70
+    },
+    {
+     "SC": "RXM",
+     "STA": "22:03",
+     "STD": "22:03",
+     "DIST": 457,
+     "SHN": "रूमा",
+     "SN": "ROOMA",
+     "SrWTT": 71
+    },
+    {
+     "SC": "SSL",
+     "STA": "22:06",
+     "STD": "22:06",
+     "DIST": 463,
+     "SHN": "सिरसौल",
+     "SN": "SIRSAUL",
+     "SrWTT": 72
+    },
+    {
+     "SC": "PMPR",
+     "STA": "22:09",
+     "STD": "22:09",
+     "DIST": 469,
+     "SHN": "प्रेमपुर",
+     "SN": "PREMPUR",
+     "SrWTT": 73
+    },
+    {
+     "SC": "KBN",
+     "STA": "22:12",
+     "STD": "22:12",
+     "DIST": 475,
+     "SHN": "कारबिगवां",
+     "SN": "KARBIGWAN",
+     "SrWTT": 74
+    },
+    {
+     "SC": "AUNG",
+     "STA": "22:15",
+     "STD": "22:15",
+     "DIST": 481,
+     "SHN": "ओंग",
+     "SN": "AUNG",
+     "SrWTT": 75
+    },
+    {
+     "SC": "BKO",
+     "STA": "22:18",
+     "STD": "22:18",
+     "DIST": 487,
+     "SHN": "बिंदकी रोड",
+     "SN": "BINDKI ROAD",
+     "SrWTT": 76
+    },
+    {
+     "SC": "KSQ",
+     "STA": "22:21",
+     "STD": "22:21",
+     "DIST": 495,
+     "SHN": "कंसपुर गुगोली",
+     "SN": "KANSPUR GUGAULI",
+     "SrWTT": 77
+    },
+    {
+     "SC": "MWH",
+     "STA": "22:25",
+     "STD": "22:25",
+     "DIST": 502,
+     "SHN": "मलवां",
+     "SN": "MALWAN",
+     "SrWTT": 78
+    },
+    {
+     "SC": "KKS",
+     "STA": "22:29",
+     "STD": "22:29",
+     "DIST": 511,
+     "SHN": "कुरस्ती कलां",
+     "SN": "KURASTI KALAN",
+     "SrWTT": 79
+    },
+    {
+     "SC": "FTP",
+     "STA": "22:32",
+     "STD": "22:32",
+     "DIST": 518,
+     "SHN": "फतेहपुर",
+     "SN": "FATEHPUR",
+     "SrWTT": 80
+    },
+    {
+     "SC": "RAMA",
+     "STA": "22:35",
+     "STD": "22:35",
+     "DIST": 524,
+     "SHN": "रामवा",
+     "SN": "RAMVA",
+     "SrWTT": 81
+    },
+    {
+     "SC": "FYZ",
+     "STA": "22:38",
+     "STD": "22:38",
+     "DIST": 530,
+     "SHN": "फैजुल्लापुर",
+     "SN": "FAIZULLAPUR",
+     "SrWTT": 82
+    },
+    {
+     "SC": "RUB",
+     "STA": "22:42",
+     "STD": "22:42",
+     "DIST": 538,
+     "SHN": "रसुलाबाद",
+     "SN": "RASULABAD",
+     "SrWTT": 83
+    },
+    {
+     "SC": "SNIE",
+     "STA": "22:46",
+     "STD": "22:46",
+     "DIST": 546,
+     "SHN": "सतनरैनी",
+     "SN": "SATH NARAINI",
+     "SrWTT": 84
+    },
+    {
+     "SC": "KGA",
+     "STA": "22:49",
+     "STD": "22:49",
+     "DIST": 553,
+     "SHN": "खगा",
+     "SN": "KHAGA",
+     "SrWTT": 85
+    },
+    {
+     "SC": "KTCE",
+     "STA": "22:53",
+     "STD": "22:53",
+     "DIST": 560,
+     "SHN": "कटोघन",
+     "SN": "KATOGHAN",
+     "SrWTT": 86
+    },
+    {
+     "SC": "KUW",
+     "STA": "22:56",
+     "STD": "22:56",
+     "DIST": 566,
+     "SHN": "कंवर",
+     "SN": "KANWAR",
+     "SrWTT": 87
+    },
+    {
+     "SC": "ASCE",
+     "STA": "22:58",
+     "STD": "22:58",
+     "DIST": 571,
+     "SHN": "अथसराय",
+     "SN": "ATHSARAI",
+     "SrWTT": 88
+    },
+    {
+     "SC": "SRO",
+     "STA": "23:02",
+     "STD": "23:02",
+     "DIST": 578,
+     "SHN": "सिराथु",
+     "SN": "SIRATHU",
+     "SrWTT": 89
+    },
+    {
+     "SC": "SJT",
+     "STA": "23:06",
+     "STD": "23:06",
+     "DIST": 588,
+     "SHN": "शुजातपुर",
+     "SN": "SHUJAATPUR",
+     "SrWTT": 90
+    },
+    {
+     "SC": "BDNP",
+     "STA": "23:08",
+     "STD": "23:08",
+     "DIST": 592,
+     "SHN": "बीदनपुर",
+     "SN": "BIDANPUR",
+     "SrWTT": 91
+    },
+    {
+     "SC": "BRE",
+     "STA": "23:11",
+     "STD": "23:11",
+     "DIST": 598,
+     "SHN": "भरवारी",
+     "SN": "BHARWARI",
+     "SrWTT": 92
+    },
+    {
+     "SC": "MNJ",
+     "STA": "23:15",
+     "STD": "23:15",
+     "DIST": 606,
+     "SHN": "मनोहरगंज",
+     "SN": "MANOHARGANJ",
+     "SrWTT": 93
+    },
+    {
+     "SC": "SYWN",
+     "STA": "23:18",
+     "STD": "23:18",
+     "DIST": 613,
+     "SHN": "सैयद सरावन",
+     "SN": "SAIYID SARAWAN",
+     "SrWTT": 94
+    },
+    {
+     "SC": "MRE",
+     "STA": "23:20",
+     "STD": "23:20",
+     "DIST": 618,
+     "SHN": "मनौरी",
+     "SN": "MANAURI",
+     "SrWTT": 95
+    },
+    {
+     "SC": "BMU",
+     "STA": "23:24",
+     "STD": "23:24",
+     "DIST": 626,
+     "SHN": "बमरौली",
+     "SN": "BAMHRAULI",
+     "SrWTT": 96
+    },
+    {
+     "SC": "SFG",
+     "STA": "23:27",
+     "STD": "23:27",
+     "DIST": 631,
+     "SHN": "सूबेदारगंज",
+     "SN": "SUBEDARGANJ",
+     "SrWTT": 97
+    }
+   ],
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "21:50 14-Dec",
+   "arrPWDCoachPosition": "",
+   "ETD": "21:55 14-Dec",
+   "DDEP": "00:20",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "6",
+   "SrWTT": 68,
+   "Sr": "2"
+  },
+  {
+   "STA": "23:41 14-Dec",
+   "DF": 0,
+   "STD": "23:43 14-Dec",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 635,
+   "ETD_UA_FLAG": 0,
+   "SC": "PRYJ",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": true,
+   "ETA_UA_FLAG": 0,
+   "SHN": "प्रयागराज जं.",
+   "SN": "PRAYAGRAJ JN",
+   "ISD": true,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "00:20",
+   "WTTSTNS": [
+    {
+     "SC": "NYN",
+     "STA": "00:04",
+     "STD": "00:04",
+     "DIST": 642,
+     "SHN": "नैनी",
+     "SN": "NAINI",
+     "SrWTT": 99
+    },
+    {
+     "SC": "PCOI",
+     "STA": "00:05",
+     "STD": "00:05",
+     "DIST": 644,
+     "SHN": "प्रयागराज छिवकी",
+     "SN": "PRAYAGRAJ CHHEOKI",
+     "SrWTT": 100
+    },
+    {
+     "SC": "KCN",
+     "STA": "00:10",
+     "STD": "00:10",
+     "DIST": 653,
+     "SHN": "करचाना",
+     "SN": "KARCHANA",
+     "SrWTT": 101
+    },
+    {
+     "SC": "BEP",
+     "STA": "00:14",
+     "STD": "00:14",
+     "DIST": 662,
+     "SHN": "भीरपुर",
+     "SN": "BHEERPUR",
+     "SrWTT": 102
+    },
+    {
+     "SC": "MJA",
+     "STA": "00:19",
+     "STD": "00:19",
+     "DIST": 673,
+     "SHN": "मेजा रोड",
+     "SN": "MEJA ROAD",
+     "SrWTT": 103
+    },
+    {
+     "SC": "UND",
+     "STA": "00:23",
+     "STD": "00:23",
+     "DIST": 682,
+     "SHN": "ऊंचडीह",
+     "SN": "UNCHDIH",
+     "SrWTT": 104
+    },
+    {
+     "SC": "MNF",
+     "STA": "00:27",
+     "STD": "00:27",
+     "DIST": 690,
+     "SHN": "मांडा रोड",
+     "SN": "MANDA ROAD",
+     "SrWTT": 105
+    },
+    {
+     "SC": "JIA",
+     "STA": "00:31",
+     "STD": "00:31",
+     "DIST": 698,
+     "SHN": "जिगना",
+     "SN": "JIGNA",
+     "SrWTT": 106
+    },
+    {
+     "SC": "GAE",
+     "STA": "00:35",
+     "STD": "00:35",
+     "DIST": 705,
+     "SHN": "गेपुरा",
+     "SN": "GAIPURA",
+     "SrWTT": 107
+    },
+    {
+     "SC": "BEO",
+     "STA": "00:39",
+     "STD": "00:39",
+     "DIST": 713,
+     "SHN": "बिरोहे",
+     "SN": "BIROHE",
+     "SrWTT": 108
+    },
+    {
+     "SC": "BDL",
+     "STA": "00:41",
+     "STD": "00:41",
+     "DIST": 717,
+     "SHN": "विंध्याचल",
+     "SN": "VINDHYACHAL",
+     "SrWTT": 109
+    },
+    {
+     "SC": "MZP",
+     "STA": "00:46",
+     "STD": "00:46",
+     "DIST": 725,
+     "SHN": "मिर्जापुर",
+     "SN": "MIRZAPUR",
+     "SrWTT": 110
+    },
+    {
+     "SC": "JHG",
+     "STA": "00:50",
+     "STD": "00:50",
+     "DIST": 733,
+     "SHN": "झिंगुरा",
+     "SN": "JHINGURA",
+     "SrWTT": 111
+    },
+    {
+     "SC": "PRE",
+     "STA": "00:53",
+     "STD": "00:53",
+     "DIST": 740,
+     "SHN": "पहाड़ा",
+     "SN": "PAHARA",
+     "SrWTT": 112
+    },
+    {
+     "SC": "DAP",
+     "STA": "00:57",
+     "STD": "00:57",
+     "DIST": 749,
+     "SHN": "डगमगपुर",
+     "SN": "DAGMAGPUR",
+     "SrWTT": 113
+    },
+    {
+     "SC": "CAR",
+     "STA": "01:01",
+     "STD": "01:01",
+     "DIST": 756,
+     "SHN": "चुनार",
+     "SN": "CHUNAR",
+     "SrWTT": 114
+    },
+    {
+     "SC": "KYT",
+     "STA": "01:06",
+     "STD": "01:06",
+     "DIST": 766,
+     "SHN": "कैलाहट",
+     "SN": "KAILAHAT",
+     "SrWTT": 115
+    },
+    {
+     "SC": "NPBR",
+     "STA": "01:12",
+     "STD": "01:12",
+     "DIST": 774,
+     "SHN": "नारायणपुर बाजार",
+     "SN": "NARAYANPUR BAZAR",
+     "SrWTT": 116
+    },
+    {
+     "SC": "JEP",
+     "STA": "01:20",
+     "STD": "01:20",
+     "DIST": 780,
+     "SHN": "ज्योनाथपुर",
+     "SN": "JEONATHPUR",
+     "SrWTT": 117
+    },
+    {
+     "SC": "VHK",
+     "STA": "01:27",
+     "STD": "01:27",
+     "DIST": 783,
+     "SHN": "VHK",
+     "SN": "VHK",
+     "SrWTT": 118
+    },
+    {
+     "SC": "NEWC",
+     "STA": "01:35",
+     "STD": "01:35",
+     "DIST": 786,
+     "SHN": "न्यू वेस्ट केबिन",
+     "SN": "NEW WEST CABIN",
+     "SrWTT": 119
+    }
+   ],
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "00:01 15-Dec",
+   "arrPWDCoachPosition": "",
+   "ETD": "00:10 15-Dec",
+   "DDEP": "00:27",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "4",
+   "SrWTT": 98,
+   "Sr": "3"
+  },
+  {
+   "STA": "01:33 15-Dec",
+   "DF": 0,
+   "STD": "01:40 15-Dec",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 788,
+   "ETD_UA_FLAG": 0,
+   "SC": "DDU",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": true,
+   "ETA_UA_FLAG": 0,
+   "SHN": "पं. दीन दयाल उपाध्याय जं",
+   "SN": "PT.DEEN DAYAL UPADHYAYA JN",
+   "ISD": true,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "00:15",
+   "WTTSTNS": [
+    {
+     "SC": "ICBN",
+     "STA": "01:57",
+     "STD": "01:57",
+     "DIST": 789,
+     "SHN": "आईसीबीएन",
+     "SN": "ICBN",
+     "SrWTT": 121
+    },
+    {
+     "SC": "XCBN",
+     "STA": "01:59",
+     "STD": "01:59",
+     "DIST": 790,
+     "SHN": "XCBN",
+     "SN": "XCBN",
+     "SrWTT": 122
+    },
+    {
+     "SC": "JTHT",
+     "STA": "02:01",
+     "STD": "02:01",
+     "DIST": 791,
+     "SHN": "जं हट एमजीएस",
+     "SN": "JN HUT MGSN",
+     "SrWTT": 123
+    },
+    {
+     "SC": "FOCM",
+     "STA": "02:03",
+     "STD": "02:03",
+     "DIST": 793,
+     "SHN": "फ्लाईओवर केबिन मुगलसराय",
+     "SN": "FLYOVER CABIN MUGHALSARAI",
+     "SrWTT": 124
+    },
+    {
+     "SC": "GAQ",
+     "STA": "02:06",
+     "STD": "02:06",
+     "DIST": 795,
+     "SHN": "गंज ख्वाजा",
+     "SN": "GANJ KHAWAJA",
+     "SrWTT": 125
+    },
+    {
+     "SC": "CDMR",
+     "STA": "02:10",
+     "STD": "02:10",
+     "DIST": 804,
+     "SHN": "चंदौला माझवर",
+     "SN": "CHANDAULI MJHWR",
+     "SrWTT": 126
+    },
+    {
+     "SC": "SYJ",
+     "STA": "02:14",
+     "STD": "02:14",
+     "DIST": 812,
+     "SHN": "सईदराजा",
+     "SN": "SAIDRAJA",
+     "SrWTT": 127
+    },
+    {
+     "SC": "KMS",
+     "STA": "02:18",
+     "STD": "02:18",
+     "DIST": 821,
+     "SHN": "करमनासा",
+     "SN": "KARAMNASA",
+     "SrWTT": 128
+    },
+    {
+     "SC": "DCX",
+     "STA": "02:21",
+     "STD": "02:21",
+     "DIST": 827,
+     "SHN": "धानीछा",
+     "SN": "DHANICHHA",
+     "SrWTT": 129
+    },
+    {
+     "SC": "DGO",
+     "STA": "02:23",
+     "STD": "02:23",
+     "DIST": 832,
+     "SHN": "दुर्गौती",
+     "SN": "DURGAUTI",
+     "SrWTT": 130
+    },
+    {
+     "SC": "BBU",
+     "STA": "02:27",
+     "STD": "02:27",
+     "DIST": 841,
+     "SHN": "भाबुआ रोड",
+     "SN": "BHABUA ROAD",
+     "SrWTT": 131
+    },
+    {
+     "SC": "MTGE",
+     "STA": "02:30",
+     "STD": "02:30",
+     "DIST": 847,
+     "SHN": "मुथानी",
+     "SN": "MUTHANI",
+     "SrWTT": 132
+    },
+    {
+     "SC": "PSE",
+     "STA": "02:34",
+     "STD": "02:34",
+     "DIST": 855,
+     "SHN": "पुसौली",
+     "SN": "PUSAULI",
+     "SrWTT": 133
+    },
+    {
+     "SC": "KTQ",
+     "STA": "02:38",
+     "STD": "02:38",
+     "DIST": 863,
+     "SHN": "कुदरा",
+     "SN": "KUDRA",
+     "SrWTT": 134
+    },
+    {
+     "SC": "KVD",
+     "STA": "02:41",
+     "STD": "02:41",
+     "DIST": 870,
+     "SHN": "खुरमाबाद रोड",
+     "SN": "KHURMABAD ROAD",
+     "SrWTT": 135
+    },
+    {
+     "SC": "SSG",
+     "STA": "02:44",
+     "STD": "02:44",
+     "DIST": 875,
+     "SHN": "शिव सागर रोड",
+     "SN": "SHIU SAGAR ROAD",
+     "SrWTT": 136
+    },
+    {
+     "SC": "KMGE",
+     "STA": "02:46",
+     "STD": "02:46",
+     "DIST": 881,
+     "SHN": "कुमाहु",
+     "SN": "KUMAHU",
+     "SrWTT": 137
+    },
+    {
+     "SC": "SSM",
+     "STA": "02:50",
+     "STD": "02:50",
+     "DIST": 889,
+     "SHN": "सासाराम",
+     "SN": "SASARAM",
+     "SrWTT": 138
+    },
+    {
+     "SC": "KWD",
+     "STA": "02:54",
+     "STD": "02:54",
+     "DIST": 896,
+     "SHN": "करवांदिया",
+     "SN": "KARWANDIA",
+     "SrWTT": 139
+    },
+    {
+     "SC": "PHE",
+     "STA": "02:56",
+     "STD": "02:56",
+     "DIST": 902,
+     "SHN": "पहलेजा हाल्ट",
+     "SN": "PAHALEJA HALT",
+     "SrWTT": 140
+    },
+    {
+     "SC": "DOS",
+     "STA": "02:59",
+     "STD": "02:59",
+     "DIST": 907,
+     "SHN": "देहरी ऑन सोन",
+     "SN": "DEHRI ON SONE",
+     "SrWTT": 141
+    },
+    {
+     "SC": "SEB",
+     "STA": "03:03",
+     "STD": "03:03",
+     "DIST": 912,
+     "SHN": "सोन नगर",
+     "SN": "SON NAGAR",
+     "SrWTT": 142
+    },
+    {
+     "SC": "CPBH",
+     "STA": "03:06",
+     "STD": "03:06",
+     "DIST": 918,
+     "SHN": "चिरैला",
+     "SN": "CHIRAILA",
+     "SrWTT": 143
+    },
+    {
+     "SC": "AUBR",
+     "STA": "03:08",
+     "STD": "03:08",
+     "DIST": 923,
+     "SHN": "अनुग्रहन रोड",
+     "SN": "ANUGRAHA N ROAD",
+     "SrWTT": 144
+    },
+    {
+     "SC": "DKMN",
+     "STA": "03:10",
+     "STD": "03:10",
+     "DIST": 928,
+     "SHN": "देवरिया कुर्हमा नरेश हाल्ट",
+     "SN": "DEORIA KURHMA NARESH HALT",
+     "SrWTT": 145
+    },
+    {
+     "SC": "PES",
+     "STA": "03:13",
+     "STD": "03:13",
+     "DIST": 932,
+     "SHN": "फेसर",
+     "SN": "PHESAR",
+     "SrWTT": 146
+    },
+    {
+     "SC": "BHKH",
+     "STA": "03:15",
+     "STD": "03:15",
+     "DIST": 937,
+     "SHN": "बघोई कुसा",
+     "SN": "BAGHOI KUSA",
+     "SrWTT": 147
+    },
+    {
+     "SC": "JHN",
+     "STA": "03:18",
+     "STD": "03:18",
+     "DIST": 943,
+     "SHN": "जाखिम",
+     "SN": "JAKHIM",
+     "SrWTT": 148
+    },
+    {
+     "SC": "DORD",
+     "STA": "03:19",
+     "STD": "03:19",
+     "DIST": 946,
+     "SHN": "डियो रोड",
+     "SN": "DEO ROAD",
+     "SrWTT": 149
+    },
+    {
+     "SC": "RFJ",
+     "STA": "03:23",
+     "STD": "03:23",
+     "DIST": 954,
+     "SHN": "रफीगंज",
+     "SN": "RAFIGANJ",
+     "SrWTT": 150
+    },
+    {
+     "SC": "IMGE",
+     "STA": "03:27",
+     "STD": "03:27",
+     "DIST": 963,
+     "SHN": "इस्माइलपुर",
+     "SN": "ISMAILPUR",
+     "SrWTT": 151
+    },
+    {
+     "SC": "GRRU",
+     "STA": "03:31",
+     "STD": "03:31",
+     "DIST": 970,
+     "SHN": "गुरारु",
+     "SN": "GURARU",
+     "SrWTT": 152
+    },
+    {
+     "SC": "PRY",
+     "STA": "03:33",
+     "STD": "03:33",
+     "DIST": 976,
+     "SHN": "पारैया",
+     "SN": "PARAIYA",
+     "SrWTT": 153
+    },
+    {
+     "SC": "KSTA",
+     "STA": "03:38",
+     "STD": "03:38",
+     "DIST": 983,
+     "SHN": "कासथा",
+     "SN": "KASTHA",
+     "SrWTT": 154
+    },
+    {
+     "SC": "WCB",
+     "STA": "03:41",
+     "STD": "03:41",
+     "DIST": 988,
+     "SHN": "वेस्ट केबिन गया",
+     "SN": "WEST CABIN GAYA",
+     "SrWTT": 155
+    }
+   ],
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "01:48 15-Dec",
+   "arrPWDCoachPosition": "",
+   "ETD": "01:55 15-Dec",
+   "DDEP": "00:15",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "1",
+   "SrWTT": 120,
+   "Sr": "4"
+  },
+  {
+   "STA": "03:57 15-Dec",
+   "DF": 0,
+   "STD": "04:00 15-Dec",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 992,
+   "ETD_UA_FLAG": 0,
+   "SC": "GAYA",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": true,
+   "ETA_UA_FLAG": 0,
+   "SHN": "गया जं",
+   "SN": "GAYA JN",
+   "ISD": true,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "00:11",
+   "WTTSTNS": [
+    {
+     "SC": "SICY",
+     "STA": "04:06",
+     "STD": "04:06",
+     "DIST": 995,
+     "SHN": "शहीद ईश्वर चौधरी हाल्ट",
+     "SN": "SAHEED ISHWAR CHOWDHARY HALT",
+     "SrWTT": 157
+    },
+    {
+     "SC": "MPO",
+     "STA": "04:18",
+     "STD": "04:18",
+     "DIST": 997,
+     "SHN": "मानपुर जं",
+     "SN": "MANPUR JN",
+     "SrWTT": 158
+    },
+    {
+     "SC": "BNF",
+     "STA": "04:22",
+     "STD": "04:22",
+     "DIST": 1004,
+     "SHN": "बंधुआ",
+     "SN": "BANDHUA",
+     "SrWTT": 159
+    },
+    {
+     "SC": "TKN",
+     "STA": "04:25",
+     "STD": "04:25",
+     "DIST": 1012,
+     "SHN": "तंकुप्पा",
+     "SN": "TANKUPPA",
+     "SrWTT": 160
+    },
+    {
+     "SC": "BNSL",
+     "STA": "04:28",
+     "STD": "04:28",
+     "DIST": 1018,
+     "SHN": "बंसी नाला पड़ाव",
+     "SN": "BANSINALA HALT",
+     "SrWTT": 161
+    },
+    {
+     "SC": "PRP",
+     "STA": "04:32",
+     "STD": "04:32",
+     "DIST": 1024,
+     "SHN": "पहाड़पुर",
+     "SN": "PAHARPUR",
+     "SrWTT": 162
+    },
+    {
+     "SC": "GAP",
+     "STA": "04:38",
+     "STD": "04:38",
+     "DIST": 1036,
+     "SHN": "गुरपा",
+     "SN": "GURPA",
+     "SrWTT": 163
+    },
+    {
+     "SC": "YGM",
+     "STA": "04:41",
+     "STD": "04:41",
+     "DIST": 1039,
+     "SHN": "यदुग्राम बीएच",
+     "SN": "YADUGRAM BH",
+     "SrWTT": 164
+    },
+    {
+     "SC": "BSCP",
+     "STA": "04:45",
+     "STD": "04:45",
+     "DIST": 1044,
+     "SHN": "बसकटवा बी. एच.",
+     "SN": "BASKATWA B. H.",
+     "SrWTT": 165
+    },
+    {
+     "SC": "NGY",
+     "STA": "04:48",
+     "STD": "04:48",
+     "DIST": 1047,
+     "SHN": "नाथ गंज",
+     "SN": "NATH GANJ",
+     "SrWTT": 166
+    },
+    {
+     "SC": "DLW",
+     "STA": "04:52",
+     "STD": "04:52",
+     "DIST": 1051,
+     "SHN": "दिलवा",
+     "SN": "DILWA",
+     "SrWTT": 167
+    },
+    {
+     "SC": "LBZ",
+     "STA": "04:56",
+     "STD": "04:56",
+     "DIST": 1056,
+     "SHN": "लालबाग",
+     "SN": "LALBAG BH",
+     "SrWTT": 168
+    },
+    {
+     "SC": "GJD",
+     "STA": "05:00",
+     "STD": "05:00",
+     "DIST": 1058,
+     "SHN": "गुझंडी",
+     "SN": "GUJHANDI",
+     "SrWTT": 169
+    },
+    {
+     "SC": "KQR",
+     "STA": "05:05",
+     "STD": "05:05",
+     "DIST": 1068,
+     "SHN": "कोडेरमा",
+     "SN": "KODERMA",
+     "SrWTT": 170
+    },
+    {
+     "SC": "LRB",
+     "STA": "05:08",
+     "STD": "05:08",
+     "DIST": 1073,
+     "SHN": "लाराबाद",
+     "SN": "LARABAD",
+     "SrWTT": 171
+    },
+    {
+     "SC": "HRE",
+     "STA": "05:10",
+     "STD": "05:10",
+     "DIST": 1077,
+     "SHN": "हिरोडीह",
+     "SN": "HIRODIH",
+     "SrWTT": 172
+    },
+    {
+     "SC": "SMND",
+     "STA": "05:14",
+     "STD": "05:14",
+     "DIST": 1085,
+     "SHN": "सरमाटांड़",
+     "SN": "SARMATANR",
+     "SrWTT": 173
+    },
+    {
+     "SC": "YDD",
+     "STA": "05:16",
+     "STD": "05:16",
+     "DIST": 1090,
+     "SHN": "यदुडीह",
+     "SN": "YADUDIH",
+     "SrWTT": 174
+    },
+    {
+     "SC": "PSB",
+     "STA": "05:18",
+     "STD": "05:18",
+     "DIST": 1094,
+     "SHN": "परसाबाद",
+     "SN": "PARSABAD",
+     "SrWTT": 175
+    },
+    {
+     "SC": "DSME",
+     "STA": "05:21",
+     "STD": "05:21",
+     "DIST": 1101,
+     "SHN": "दसारा",
+     "SN": "DASARA",
+     "SrWTT": 176
+    },
+    {
+     "SC": "CBH",
+     "STA": "05:24",
+     "STD": "05:24",
+     "DIST": 1106,
+     "SHN": "चौबे",
+     "SN": "CHAUBE",
+     "SrWTT": 177
+    },
+    {
+     "SC": "KSHR",
+     "STA": "05:26",
+     "STD": "05:26",
+     "DIST": 1110,
+     "SHN": "केशवरी",
+     "SN": "KESHWARI",
+     "SrWTT": 178
+    },
+    {
+     "SC": "HZD",
+     "STA": "05:29",
+     "STD": "05:29",
+     "DIST": 1116,
+     "SHN": "हजारीबाग रोड",
+     "SN": "HAZARIBAGH RD",
+     "SrWTT": 179
+    },
+    {
+     "SC": "GRBH",
+     "STA": "05:32",
+     "STD": "05:32",
+     "DIST": 1121,
+     "SHN": "गारिया बिहार",
+     "SN": "GAREA BIHAR",
+     "SrWTT": 180
+    },
+    {
+     "SC": "CCK",
+     "STA": "05:35",
+     "STD": "05:35",
+     "DIST": 1126,
+     "SHN": "चिचाकी",
+     "SN": "CHICHAKI",
+     "SrWTT": 181
+    },
+    {
+     "SC": "KRMB",
+     "STA": "05:37",
+     "STD": "05:37",
+     "DIST": 1130,
+     "SHN": "करमाबाद बीएच",
+     "SN": "KARMABAD BH",
+     "SrWTT": 182
+    },
+    {
+     "SC": "CDB",
+     "STA": "05:39",
+     "STD": "05:39",
+     "DIST": 1134,
+     "SHN": "चौधरीबांध",
+     "SN": "CHAUDHRIBANDH",
+     "SrWTT": 183
+    },
+    {
+     "SC": "CEME",
+     "STA": "05:41",
+     "STD": "05:41",
+     "DIST": 1138,
+     "SHN": "चेगरो",
+     "SN": "CHEGRO",
+     "SrWTT": 184
+    }
+   ],
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "04:08 15-Dec",
+   "arrPWDCoachPosition": "",
+   "ETD": "04:11 15-Dec",
+   "DDEP": "00:11",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "2",
+   "SrWTT": 156,
+   "Sr": "5"
+  },
+  {
+   "STA": "05:43 15-Dec",
+   "DF": 0,
+   "STD": "05:45 15-Dec",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 1143,
+   "ETD_UA_FLAG": 0,
+   "SC": "PNME",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": true,
+   "ETA_UA_FLAG": 0,
+   "SHN": "पारसनाथ",
+   "SN": "PARASNATH",
+   "ISD": true,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "00:30",
+   "WTTSTNS": [
+    {
+     "SC": "NMG",
+     "STA": "05:53",
+     "STD": "05:53",
+     "DIST": 1151,
+     "SHN": "निमियाघाट",
+     "SN": "NIMIAGHAT",
+     "SrWTT": 186
+    },
+    {
+     "SC": "BLME",
+     "STA": "05:56",
+     "STD": "05:56",
+     "DIST": 1156,
+     "SHN": "भोलडीह",
+     "SN": "BHOLLDIH",
+     "SrWTT": 187
+    },
+    {
+     "SC": "GMO",
+     "STA": "06:00",
+     "STD": "06:00",
+     "DIST": 1161,
+     "SHN": "नेताजी सुभाष चन्द्र बोस जं गोमोह",
+     "SN": "NSC BOSE J GOMO",
+     "SrWTT": 188
+    },
+    {
+     "SC": "RIBP",
+     "STA": "06:02",
+     "STD": "06:02",
+     "DIST": 1167,
+     "SHN": "रामाकुंडा आईबीपी (हॉल्ट);",
+     "SN": "RAMAKUNDA IBP (HALT)",
+     "SrWTT": 189
+    },
+    {
+     "SC": "MRQ",
+     "STA": "06:05",
+     "STD": "06:05",
+     "DIST": 1171,
+     "SHN": "मटारी",
+     "SN": "MATARI",
+     "SrWTT": 190
+    },
+    {
+     "SC": "NPJE",
+     "STA": "06:08",
+     "STD": "06:08",
+     "DIST": 1176,
+     "SHN": "निचितपुर",
+     "SN": "NICHITPUR",
+     "SrWTT": 191
+    },
+    {
+     "SC": "TET",
+     "STA": "06:10",
+     "STD": "06:10",
+     "DIST": 1182,
+     "SHN": "टेटुलमारी",
+     "SN": "TETULMARI",
+     "SrWTT": 192
+    },
+    {
+     "SC": "BHN",
+     "STA": "06:17",
+     "STD": "06:17",
+     "DIST": 1187,
+     "SHN": "भूली",
+     "SN": "BHULI",
+     "SrWTT": 193
+    }
+   ],
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "06:13 15-Dec",
+   "arrPWDCoachPosition": "",
+   "ETD": "06:16 15-Dec",
+   "DDEP": "00:31",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "2",
+   "SrWTT": 185,
+   "Sr": "6"
+  },
+  {
+   "STA": "06:33 15-Dec",
+   "DF": 0,
+   "STD": "06:38 15-Dec",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 1191,
+   "ETD_UA_FLAG": 0,
+   "SC": "DHN",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": true,
+   "ETA_UA_FLAG": 0,
+   "SHN": "धनबाद जं",
+   "SN": "DHANBAD JN",
+   "ISD": true,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "00:20",
+   "WTTSTNS": [
+    {
+     "SC": "DOKM",
+     "STA": "06:46",
+     "STD": "06:46",
+     "DIST": 1196,
+     "SHN": "डोकरा हाल्ट",
+     "SN": "DOKRA HALT",
+     "SrWTT": 195
+    },
+    {
+     "SC": "PKA",
+     "STA": "06:57",
+     "STD": "06:57",
+     "DIST": 1201,
+     "SHN": "प्रधानखूंटा",
+     "SN": "PRADHANKHUNTA",
+     "SrWTT": 196
+    },
+    {
+     "SC": "CAM",
+     "STA": "07:01",
+     "STD": "07:01",
+     "DIST": 1206,
+     "SHN": "छोटा अंबाना",
+     "SN": "CHHOTA AMBANA",
+     "SrWTT": 197
+    },
+    {
+     "SC": "KAO",
+     "STA": "07:05",
+     "STD": "07:05",
+     "DIST": 1216,
+     "SHN": "कालुबाथन",
+     "SN": "KALUBATHAN",
+     "SrWTT": 198
+    },
+    {
+     "SC": "TNW",
+     "STA": "07:07",
+     "STD": "07:07",
+     "DIST": 1220,
+     "SHN": "थापर नगर",
+     "SN": "THAPAR NAGAR",
+     "SrWTT": 199
+    },
+    {
+     "SC": "MMU",
+     "STA": "07:10",
+     "STD": "07:10",
+     "DIST": 1225,
+     "SHN": "मुगमा",
+     "SN": "MUGMA",
+     "SrWTT": 200
+    },
+    {
+     "SC": "KMME",
+     "STA": "07:12",
+     "STD": "07:12",
+     "DIST": 1230,
+     "SHN": "कुमारडुबी",
+     "SN": "KUMARDUBI",
+     "SrWTT": 201
+    },
+    {
+     "SC": "BRR",
+     "STA": "07:14",
+     "STD": "07:14",
+     "DIST": 1232,
+     "SHN": "बड़ाकर",
+     "SN": "BARAKAR",
+     "SrWTT": 202
+    },
+    {
+     "SC": "ULT",
+     "STA": "07:16",
+     "STD": "07:16",
+     "DIST": 1236,
+     "SHN": "कुलती",
+     "SN": "KULTI",
+     "SrWTT": 203
+    },
+    {
+     "SC": "STN",
+     "STA": "07:20",
+     "STD": "07:20",
+     "DIST": 1240,
+     "SHN": "सीतारामपुर",
+     "SN": "SITARAMPUR",
+     "SrWTT": 204
+    },
+    {
+     "SC": "BCQ",
+     "STA": "07:23",
+     "STD": "07:23",
+     "DIST": 1243,
+     "SHN": "बड़ाचक जं",
+     "SN": "BARACHAK JN",
+     "SrWTT": 205
+    }
+   ],
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "06:53 15-Dec",
+   "arrPWDCoachPosition": "",
+   "ETD": "06:59 15-Dec",
+   "DDEP": "00:21",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "1",
+   "SrWTT": 194,
+   "Sr": "7"
+  },
+  {
+   "STA": "07:18 15-Dec",
+   "DF": 0,
+   "STD": "07:20 15-Dec",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 1248,
+   "ETD_UA_FLAG": 0,
+   "SC": "ASN",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": true,
+   "ETA_UA_FLAG": 0,
+   "SHN": "आसनसोल जं",
+   "SN": "ASANSOL JN",
+   "ISD": true,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "00:31",
+   "WTTSTNS": [
+    {
+     "SC": "ASNE",
+     "STA": "07:33",
+     "STD": "07:33",
+     "DIST": 1250,
+     "SHN": "आसनसोल ईस्ट केबिन",
+     "SN": "ASANSOL EAST CABIN",
+     "SrWTT": 207
+    },
+    {
+     "SC": "KPK",
+     "STA": "07:36",
+     "STD": "07:36",
+     "DIST": 1254,
+     "SHN": "कालीपहाड़ी",
+     "SN": "KALIPAHARI",
+     "SrWTT": 208
+    },
+    {
+     "SC": "NMC",
+     "STA": "07:40",
+     "STD": "07:40",
+     "DIST": 1262,
+     "SHN": "नीमचा",
+     "SN": "NIMCHA",
+     "SrWTT": 209
+    },
+    {
+     "SC": "RNG",
+     "STA": "07:43",
+     "STD": "07:43",
+     "DIST": 1267,
+     "SHN": "रानीगंज",
+     "SN": "RANIGANJ",
+     "SrWTT": 210
+    },
+    {
+     "SC": "BQT",
+     "STA": "07:45",
+     "STD": "07:45",
+     "DIST": 1271,
+     "SHN": "बख्तारनगर",
+     "SN": "BAKTAR NAGAR",
+     "SrWTT": 211
+    },
+    {
+     "SC": "UDL",
+     "STA": "07:47",
+     "STD": "07:47",
+     "DIST": 1274,
+     "SHN": "अंडाल जं",
+     "SN": "ANDAL JN",
+     "SrWTT": 212
+    },
+    {
+     "SC": "EOC",
+     "STA": "07:49",
+     "STD": "07:49",
+     "DIST": 1277,
+     "SHN": "यूडीएल ईस्ट आउटर केबिन",
+     "SN": "UDL EAST OUTER CABIN",
+     "SrWTT": 213
+    },
+    {
+     "SC": "POL",
+     "STA": "07:51",
+     "STD": "07:51",
+     "DIST": 1280,
+     "SHN": "पिंजरापोल",
+     "SN": "PINJRA POL",
+     "SrWTT": 214
+    },
+    {
+     "SC": "OYR",
+     "STA": "07:52",
+     "STD": "07:52",
+     "DIST": 1282,
+     "SHN": "वारिया",
+     "SN": "WARIA",
+     "SrWTT": 215
+    },
+    {
+     "SC": "DCOP",
+     "STA": "07:54",
+     "STD": "07:54",
+     "DIST": 1287,
+     "SHN": "दुर्गापुर कोक ओवन प्लांट एक्सचेंज यार्ड एसडीजी वारिया",
+     "SN": "DURGAPUR COKE OVEN PLANT EXCHANGE YARD SDG  WARIA",
+     "SrWTT": 216
+    },
+    {
+     "SC": "DGR",
+     "STA": "07:56",
+     "STD": "07:56",
+     "DIST": 1291,
+     "SHN": "दुर्गापुर",
+     "SN": "DURGAPUR",
+     "SrWTT": 217
+    },
+    {
+     "SC": "RBH",
+     "STA": "08:00",
+     "STD": "08:00",
+     "DIST": 1298,
+     "SHN": "राबंध",
+     "SN": "RAJBANDH",
+     "SrWTT": 218
+    },
+    {
+     "SC": "PAN",
+     "STA": "08:04",
+     "STD": "08:04",
+     "DIST": 1306,
+     "SHN": "पनागढ़",
+     "SN": "PANAGARH",
+     "SrWTT": 219
+    },
+    {
+     "SC": "MNAE",
+     "STA": "08:09",
+     "STD": "08:09",
+     "DIST": 1316,
+     "SHN": "मनकर",
+     "SN": "MANKAR",
+     "SrWTT": 220
+    },
+    {
+     "SC": "PAJ",
+     "STA": "08:13",
+     "STD": "08:13",
+     "DIST": 1324,
+     "SHN": "पराज",
+     "SN": "PARAJ",
+     "SrWTT": 221
+    },
+    {
+     "SC": "GLI",
+     "STA": "08:29",
+     "STD": "08:29",
+     "DIST": 1331,
+     "SHN": "गलसी",
+     "SN": "GALSI",
+     "SrWTT": 222
+    },
+    {
+     "SC": "INCI",
+     "STA": "08:32",
+     "STD": "08:32",
+     "DIST": 1337,
+     "SHN": "इशान चंडी हॉल्ट",
+     "SN": "ISHAN CHANDI HALT",
+     "SrWTT": 223
+    },
+    {
+     "SC": "KAN",
+     "STA": "08:34",
+     "STD": "08:34",
+     "DIST": 1341,
+     "SHN": "खान जं",
+     "SN": "KHANA JN",
+     "SrWTT": 224
+    },
+    {
+     "SC": "TIT",
+     "STA": "08:37",
+     "STD": "08:37",
+     "DIST": 1347,
+     "SHN": "तलित",
+     "SN": "TALIT",
+     "SrWTT": 225
+    },
+    {
+     "SC": "BWN",
+     "STA": "08:42",
+     "STD": "08:42",
+     "DIST": 1354,
+     "SHN": "बर्द्धमान",
+     "SN": "BARDHAMAN",
+     "SrWTT": 226
+    },
+    {
+     "SC": "GRP",
+     "STA": "08:47",
+     "STD": "08:47",
+     "DIST": 1361,
+     "SHN": "गंगपुर",
+     "SN": "GANGPUR",
+     "SrWTT": 227
+    },
+    {
+     "SC": "SKG",
+     "STA": "08:49",
+     "STD": "08:49",
+     "DIST": 1365,
+     "SHN": "सक्तीगढ़",
+     "SN": "SAKTIGARH",
+     "SrWTT": 228
+    },
+    {
+     "SC": "PRAE",
+     "STA": "08:56",
+     "STD": "08:56",
+     "DIST": 1371,
+     "SHN": "पल्ला रोड",
+     "SN": "PALLA ROAD",
+     "SrWTT": 229
+    },
+    {
+     "SC": "CHC",
+     "STA": "08:57",
+     "STD": "08:57",
+     "DIST": 1373,
+     "SHN": "चांचाइ",
+     "SN": "CHANCHAI",
+     "SrWTT": 230
+    },
+    {
+     "SC": "MSAE",
+     "STA": "08:59",
+     "STD": "08:59",
+     "DIST": 1377,
+     "SHN": "मसाग्राम",
+     "SN": "MASAGRAM",
+     "SrWTT": 231
+    },
+    {
+     "SC": "NBAE",
+     "STA": "09:00",
+     "STD": "09:00",
+     "DIST": 1379,
+     "SHN": "नाबा ग्राम",
+     "SN": "NABAGRAM",
+     "SrWTT": 232
+    },
+    {
+     "SC": "JRAE",
+     "STA": "09:02",
+     "STD": "09:02",
+     "DIST": 1384,
+     "SHN": "जौग्राम",
+     "SN": "JAUGRAM",
+     "SrWTT": 233
+    },
+    {
+     "SC": "JPQ",
+     "STA": "09:04",
+     "STD": "09:04",
+     "DIST": 1386,
+     "SHN": "झापाडांगा",
+     "SN": "JHAPANDANGA",
+     "SrWTT": 234
+    },
+    {
+     "SC": "GRAE",
+     "STA": "09:06",
+     "STD": "09:06",
+     "DIST": 1391,
+     "SHN": "गुरप",
+     "SN": "GURAP",
+     "SrWTT": 235
+    },
+    {
+     "SC": "HIH",
+     "STA": "09:07",
+     "STD": "09:07",
+     "DIST": 1393,
+     "SHN": "हाजीगढ़",
+     "SN": "HAJIGARH",
+     "SrWTT": 236
+    },
+    {
+     "SC": "CRAE",
+     "STA": "09:08",
+     "STD": "09:08",
+     "DIST": 1395,
+     "SHN": "चेराग्राम बीएच.",
+     "SN": "CHERAGRAM BH.",
+     "SrWTT": 237
+    },
+    {
+     "SC": "SHBC",
+     "STA": "09:09",
+     "STD": "09:09",
+     "DIST": 1397,
+     "SHN": "सिबाईचांडी",
+     "SN": "SIBAICHANDI",
+     "SrWTT": 238
+    },
+    {
+     "SC": "DNHL",
+     "STA": "09:10",
+     "STD": "09:10",
+     "DIST": 1400,
+     "SHN": "धनियाखाली हॉल्ट",
+     "SN": "DHANIAKHALI  HALT",
+     "SrWTT": 239
+    },
+    {
+     "SC": "BMAE",
+     "STA": "09:11",
+     "STD": "09:11",
+     "DIST": 1402,
+     "SHN": "बेलमुरी",
+     "SN": "BELMURI",
+     "SrWTT": 240
+    },
+    {
+     "SC": "PBZ",
+     "STA": "09:12",
+     "STD": "09:12",
+     "DIST": 1404,
+     "SHN": "पोराबाजार",
+     "SN": "PORABAZAR",
+     "SrWTT": 241
+    },
+    {
+     "SC": "CDAE",
+     "STA": "09:14",
+     "STD": "09:14",
+     "DIST": 1408,
+     "SHN": "चन्दनपुर",
+     "SN": "CHANDANPUR",
+     "SrWTT": 242
+    },
+    {
+     "SC": "MDSE",
+     "STA": "09:16",
+     "STD": "09:16",
+     "DIST": 1412,
+     "SHN": "मधुसूदन पुर",
+     "SN": "MADHU SUDANPUR",
+     "SrWTT": 243
+    },
+    {
+     "SC": "KQU",
+     "STA": "09:18",
+     "STD": "09:18",
+     "DIST": 1415,
+     "SHN": "कमरकुंडु",
+     "SN": "KAMARKUNDU",
+     "SrWTT": 244
+    },
+    {
+     "SC": "BLAE",
+     "STA": "09:19",
+     "STD": "09:19",
+     "DIST": 1417,
+     "SHN": "बलरामबाती",
+     "SN": "BALARAMBATI",
+     "SrWTT": 245
+    },
+    {
+     "SC": "MBE",
+     "STA": "09:20",
+     "STD": "09:20",
+     "DIST": 1419,
+     "SHN": "मिर्जापुरबनकीपुर",
+     "SN": "MIRZAPUR BANKIPUR",
+     "SrWTT": 246
+    },
+    {
+     "SC": "BRPA",
+     "STA": "09:22",
+     "STD": "09:22",
+     "DIST": 1422,
+     "SHN": "बरुईपाड़ा",
+     "SN": "BARUIPARA",
+     "SrWTT": 247
+    },
+    {
+     "SC": "BPAE",
+     "STA": "09:24",
+     "STD": "09:24",
+     "DIST": 1426,
+     "SHN": "बेगमपुर",
+     "SN": "BEGUMPUR",
+     "SrWTT": 248
+    },
+    {
+     "SC": "JOX",
+     "STA": "09:25",
+     "STD": "09:25",
+     "DIST": 1428,
+     "SHN": "जनई रोड",
+     "SN": "JANAI ROAD",
+     "SrWTT": 249
+    },
+    {
+     "SC": "GBRA",
+     "STA": "09:26",
+     "STD": "09:26",
+     "DIST": 1431,
+     "SHN": "गोबरा",
+     "SN": "GOBRA",
+     "SrWTT": 250
+    },
+    {
+     "SC": "DKAE",
+     "STA": "09:28",
+     "STD": "09:28",
+     "DIST": 1433,
+     "SHN": "डांकुनी",
+     "SN": "DANKUNI",
+     "SrWTT": 251
+    },
+    {
+     "SC": "BZL",
+     "STA": "09:30",
+     "STD": "09:30",
+     "DIST": 1437,
+     "SHN": "बेलानगर",
+     "SN": "BELANAGAR",
+     "SrWTT": 252
+    },
+    {
+     "SC": "BLYC",
+     "STA": "09:31",
+     "STD": "09:31",
+     "DIST": 1440,
+     "SHN": "बाली कॉर्ड",
+     "SN": "BALLY CHORD",
+     "SrWTT": 253
+    },
+    {
+     "SC": "BEQ",
+     "STA": "09:33",
+     "STD": "09:33",
+     "DIST": 1442,
+     "SHN": "बेलुर",
+     "SN": "BELUR",
+     "SrWTT": 254
+    },
+    {
+     "SC": "LLH",
+     "STA": "09:34",
+     "STD": "09:34",
+     "DIST": 1444,
+     "SHN": "लिलुआ",
+     "SN": "LILUAH",
+     "SrWTT": 255
+    },
+    {
+     "SC": "SYAE",
+     "STA": "09:36",
+     "STD": "09:36",
+     "DIST": 1446,
+     "SHN": "",
+     "SN": "",
+     "SrWTT": 256
+    }
+   ],
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "07:49 15-Dec",
+   "arrPWDCoachPosition": "",
+   "ETD": "07:51 15-Dec",
+   "DDEP": "00:31",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "5",
+   "SrWTT": 206,
+   "Sr": "8"
+  },
+  {
+   "STA": "09:55 15-Dec",
+   "DF": 0,
+   "STD": "Destination",
+   "depPWDCoachPosition": "",
+   "reversalNumber": 0,
+   "DIST": 1449,
+   "ETD_UA_FLAG": 0,
+   "SC": "HWH",
+   "departureCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "ISA": true,
+   "ETA_UA_FLAG": 0,
+   "SHN": "हावड़ा जं",
+   "SN": "HOWRAH JN",
+   "ISD": false,
+   "arrivalCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "DARR": "00:16",
+   "departureCoachClass": "ENG-LPR-2A-2A-2A-2A-2A-2A-1A-1A-PC-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-3A-LPR-VP",
+   "ETA": "10:11 15-Dec",
+   "arrPWDCoachPosition": "",
+   "ETD": "Destination",
+   "DDEP": "",
+   "arrivalCoachPosition": "ENG-LPR-A6-A5-A4-A3-A2-A1-H2-H1-PC-B11-B10-B9-B8-B7-B6-B5-B4-B3-B2-B1-LPR-VP",
+   "PF": "9",
+   "SrWTT": 257,
+   "Sr": "9"
+  }
+ ],
+ "STD": "14-Dec-2026",
+ "LDSRC": 1449,
+ "TTLDIST": 1449,
+ "SRC": "NDLS",
+ "AlertMsg": "",
+ "NPSTNSR": 0,
+ "LSTNSR": 257,
+ "NPSTNN": "",
+ "LEVNT": "AR",
+ "NSTNSR": 0,
+ "DSTNHN": "हावड़ा जं",
+ "ISPTT": true,
+ "CPOS": "Arrived at HOWRAH JN(HWH) at 10:11 15-Dec (Delay: 00:16)",
+ "LASTUPD": "Arrived at Howrah Jn at 15-Dec-2026 10:11.",
+ "TNH": "नुदिल्ली हाबरा राजधानी इक्सप्रेस",
+ "LTIME": "15-Dec-2026 10:11",
+ "STNSDISP": [],
+ "TNM": "HWH RAJDHANI",
+ "LSTNNH": "हावड़ा जं",
+ "AlertMsgHindi": "",
+ "NSTN": "",
+ "NSTNN": "",
+ "LUPDT": "10:11 15-Dec",
+ "LSTN": "HWH",
+ "LUPDFULL": "Arrived at Howrah Jn at 15-Dec-2026 10:11.",
+ "SchType": "WTT",
+ "STNSD": [],
+ "NPSTNNH": "",
+ "DSTN": "HWH",
+ "LSTNRT": true,
+ "NSTNNH": "",
+ "SRCN": "NEW DELHI",
+ "coachPositionFlag": true,
+ "LSTNN": "HOWRAH JN",
+ "TN": "12302",
+ "TRUNST": 2,
+ "showCoachPositionFlag": true,
+ "NPSTN": "",
+ "isArrDSTN": true,
+ "LDEL": "16",
+ "SRCHN": "नई दिल्ली"
+}

@@ -1,0 +1,16 @@
+{
+ "Trains": [],
+ "StationToHindi": "",
+ "StationToCode": "JHS",
+ "TrainTypeDescHindi": "सभी प्रकार के",
+ "AlertMsg": "",
+ "TotalTrains": 0,
+ "StationTo": "JHS",
+ "AlertMsgHindi": "",
+ "StationFrom": "KANPUR CENTRAL",
+ "StationFromHindi": "कानपुर सैंट्रल",
+ "TrainTypeDesc": "All Types",
+ "TrainType": "XXX",
+ "StationFromCode": "CNB",
+ "RecordCount": ""
+}
