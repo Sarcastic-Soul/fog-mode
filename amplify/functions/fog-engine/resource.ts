@@ -5,7 +5,7 @@ export const fogEngine = defineFunction({
   entry: "./handler.ts",
   runtime: 22,
   timeoutSeconds: 60,
-  memoryMB: 512,
+  memoryMB: 1024, // more memory = more CPU: faster cold starts (~1 s at 512 MB)
   // Lives in the data stack: it is an AppSync resolver and also writes Trip records.
   resourceGroupName: "data",
   // Recorder: save live data for the watchlist trains every 10 minutes.

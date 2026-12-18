@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { LazyMotion, domAnimation } from "motion/react";
 import Home from "./components/Home";
 import TripView from "./components/TripView";
 
@@ -21,5 +22,10 @@ export default function App() {
     window.addEventListener("popstate", on);
     return () => window.removeEventListener("popstate", on);
   }, []);
-  return tripId ? <TripView key={tripId} id={tripId} /> : <Home />;
+  // LazyMotion + m.* keeps only the animation features we use (smaller bundle).
+  return (
+    <LazyMotion features={domAnimation} strict>
+      {tripId ? <TripView key={tripId} id={tripId} /> : <Home />}
+    </LazyMotion>
+  );
 }

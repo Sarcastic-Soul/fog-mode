@@ -1,10 +1,13 @@
-import { generateClient } from "aws-amplify/data";
 import type { Schema } from "../../amplify/data/resource";
 import { json } from "./format";
-
-export const client = generateClient<Schema>();
+import { gql, subscribe, type GqlResult } from "./gql";
 
 export type Trip = Schema["Trip"]["type"];
+
+const TRIP_FIELDS = `id trainA trainB trainAName trainBName junction junctionName destination destinationName
+  junctionDate startDateA startDateB mode replayFrom replaySpeed transferMin replayStartedAt status risk
+  missChance prediction alternatives timeline lastChecked clockNow alerts message track fog actualArrival
+  createdAt updatedAt`;
 
 // Shapes written by the fog-engine Lambda (see amplify/lib/predict.ts, trip.ts, handler.ts).
 export type Risk = "low" | "medium" | "high" | "missed" | "made";
@@ -145,42 +148,44 @@ export interface Replay {
   speed: number;
 }
 
-function unwrap<T>(res: { data?: unknown; errors?: { message: string }[] }): T {
+function unwrap<T>(res: GqlResult<Record<string, unknown>>, field: string): T {
   if (res.errors?.length) throw new Error(res.errors.map((e) => e.message).join("; "));
-  const v = json<T>(res.data);
+  const v = json<T>(res.data?.[field]);
   if (v == null) throw new Error("Empty response from the server");
   return v;
 }
 
 export async function lookupTrain(trainNo: string) {
-  return unwrap<Schedule>(await client.queries.lookupTrain({ trainNo }));
-}
-
-export async function listReplays() {
-  return unwrap<Replay[]>(await client.queries.listReplays());
+  return unwrap<Schedule>(await gql(`query Q($trainNo: String!) { lookupTrain(trainNo: $trainNo) }`, { trainNo }), "lookupTrain");
 }
 
 export async function watchTrip(args: Schema["watchTrip"]["args"]) {
-  return unwrap<{ id: string }>(await client.mutations.watchTrip(args));
+  const q = `mutation M($trainA: String!, $trainB: String!, $junction: String!, $destination: String, $junctionDate: String!,
+    $email: String, $transferMin: Int, $replay: String) {
+    watchTrip(trainA: $trainA, trainB: $trainB, junction: $junction, destination: $destination, junctionDate: $junctionDate,
+      email: $email, transferMin: $transferMin, replay: $replay)
+  }`;
+  return unwrap<{ id: string }>(await gql(q, args as Record<string, unknown>), "watchTrip");
 }
 
 export async function stopTrip(id: string) {
-  return unwrap<{ id: string }>(await client.mutations.stopTrip({ id }));
+  return unwrap<{ id: string }>(await gql(`mutation M($id: String!) { stopTrip(id: $id) }`, { id }), "stopTrip");
 }
 
-export async function getTrip(id: string) {
-  const { data, errors } = await client.models.Trip.get({ id });
-  if (errors?.length) throw new Error(errors.map((e) => e.message).join("; "));
-  return data;
+export async function getTrip(id: string): Promise<Trip | null> {
+  const res = await gql<{ getTrip: Trip | null }>(`query Q($id: ID!) { getTrip(id: $id) { ${TRIP_FIELDS} } }`, { id });
+  if (res.errors?.length) throw new Error(res.errors.map((e) => e.message).join("; "));
+  return res.data?.getTrip ?? null;
 }
 
 /** Calls onTrip on every update to this trip (AppSync subscription). */
 export function watchTripUpdates(id: string, onTrip: (t: Trip) => void, onError: (e: unknown) => void) {
-  const sub = client.models.Trip.onUpdate({ filter: { id: { eq: id } } }).subscribe({
-    next: onTrip,
-    error: onError,
-  });
-  return () => sub.unsubscribe();
+  return subscribe<{ onUpdateTrip: Trip | null }>(
+    `subscription S($filter: ModelSubscriptionTripFilterInput) { onUpdateTrip(filter: $filter) { ${TRIP_FIELDS} } }`,
+    { filter: { id: { eq: id } } },
+    (d) => d?.onUpdateTrip && onTrip(d.onUpdateTrip),
+    onError,
+  );
 }
 
 export interface BoardTrain {
@@ -203,5 +208,5 @@ export interface FogBoard {
 }
 
 export async function fogNow(at?: number) {
-  return unwrap<FogBoard>(await client.queries.fogNow(at == null ? {} : { at }));
+  return unwrap<FogBoard>(await gql(`query Q($at: Float) { fogNow(at: $at) }`, at == null ? {} : { at }), "fogNow");
 }

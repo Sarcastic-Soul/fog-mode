@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, EnvelopeSimple, LinkSimple, Play, X } from "@phosphor-icons/react";
 import {
   getTrip,
@@ -193,7 +193,7 @@ function TripView({ id }: { id: string }) {
 
       <section className="hero" aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
-          <motion.h1
+          <m.h1
             key={head.key}
             initial={reduce ? false : { opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -201,7 +201,7 @@ function TripView({ id }: { id: string }) {
             transition={{ duration: 0.45, ease }}
           >
             {head.plain} <em>{head.em}</em>
-          </motion.h1>
+          </m.h1>
         </AnimatePresence>
         {chance != null && p && !["missed", "made"].includes(p.risk) && (
           <div className="chance">
