@@ -98,8 +98,6 @@ export default function FogBoard() {
       m = createMap(el.current, {
         center: small ? [82.5, 25.4] : [81.6, 25.9],
         zoom: small ? 4.1 : 4.95,
-        pitch: reduce ? 0 : 42,
-        bearing: reduce ? 0 : -8,
       });
     } catch {
       setFailed(true);
@@ -132,7 +130,6 @@ export default function FogBoard() {
       m.remove();
       map.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Draw the board. Trains glide to their new places when the time changes.

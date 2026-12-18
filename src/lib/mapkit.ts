@@ -1,5 +1,6 @@
-// Shared map setup for the trip map and the home page map: Amazon Location tiles, a hazy
-// horizon, and fog drawn from airport visibility reports.
+// Shared map setup for the trip map and the home page map: Amazon Location tiles and fog
+// drawn from airport visibility reports. Flat and north-up on purpose: no tilt, no rotation,
+// so dragging and zooming behave like any map people already know.
 import maplibregl, { type Map as MlMap } from "maplibre-gl";
 import type { FogObs } from "./api";
 
@@ -21,7 +22,12 @@ export function createMap(container: HTMLElement, opts: Partial<maplibregl.MapOp
     container,
     style: STYLE,
     zoom: 5,
-    maxPitch: 70,
+    pitch: 0,
+    maxPitch: 0,
+    bearing: 0,
+    dragRotate: false,
+    pitchWithRotate: false,
+    touchPitch: false,
     minZoom: 3.5,
     maxZoom: 11,
     maxBounds: [
@@ -33,21 +39,14 @@ export function createMap(container: HTMLElement, opts: Partial<maplibregl.MapOp
     fadeDuration: 0,
     ...opts,
   });
-  m.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true }), "top-right");
+  m.touchZoomRotate.disableRotation();
+  m.keyboard.disableRotation();
+  m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
   return m;
 }
 
-/** Call on "load": hazy horizon, a slightly darker base so fog stands out, and the fog layer. */
+/** Call on "load": a slightly darker base so fog stands out, and the fog layer. */
 export function addFogLayers(m: MlMap) {
-  m.setSky({
-    "sky-color": FOG,
-    "horizon-color": FOG,
-    "fog-color": FOG,
-    "sky-horizon-blend": 0.9,
-    "horizon-fog-blend": 0.85,
-    "fog-ground-blend": 0.35,
-    "atmosphere-blend": 0,
-  });
   m.addLayer({ id: "dim", type: "background", paint: { "background-color": INK, "background-opacity": 0.13 } });
   m.addSource("fog", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   m.addLayer({

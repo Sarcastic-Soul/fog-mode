@@ -44,12 +44,6 @@ const line = (coords: LonLat[]): GeoJSON.Feature => ({
   geometry: { type: "LineString", coordinates: coords.length >= 2 ? coords : [] },
 });
 
-function bearing(a: LonLat, b: LonLat) {
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const y = Math.sin(toRad(b[0] - a[0])) * Math.cos(toRad(b[1]));
-  const x = Math.cos(toRad(a[1])) * Math.sin(toRad(b[1])) - Math.sin(toRad(a[1])) * Math.cos(toRad(b[1])) * Math.cos(toRad(b[0] - a[0]));
-  return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
-}
 
 interface Props {
   tl: Timeline;
@@ -64,6 +58,7 @@ interface Props {
 
 export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Props) {
   const el = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef<Record<string, Marker>>({});
   const fogMarkers = useRef<Marker[]>([]);
@@ -90,7 +85,7 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
     if (!el.current || !mapAvailable) return;
     let m: MlMap;
     try {
-      m = createMap(el.current, { center: geo.train ?? [80, 26], pitch: reduce ? 0 : 50 });
+      m = createMap(el.current, { center: geo.train ?? [80, 26] });
     } catch {
       setFailed(true);
       return;
@@ -105,8 +100,6 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
     };
     m.on("dragstart", markMoved);
     m.on("zoomstart", markMoved);
-    m.on("rotatestart", markMoved);
-    m.on("pitchstart", markMoved);
     m.on("load", () => {
       addFogLayers(m);
       m.addSource("route-b", { type: "geojson", data: line([]) });
@@ -191,18 +184,25 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
     fogMarkers.current = fogLabels(m, fog?.obs ?? [], clock);
 
     if (userMoved.current) return;
-    // Frame the train and the junction, looking from the train towards the junction.
+    // Frame the train and the junction, clear of the info card and with room for the labels.
     const pts: LonLat[] = [...(geo.arrived ? geo.done.slice(-40) : geo.ahead), ...(geo.jPos ? [geo.jPos] : [])];
     if (geo.arrived && geo.dest) pts.push(...geo.pathB.slice(0, 60).map((x) => [x[1], x[2]] as LonLat));
     if (pts.length < 2) return;
     const b = new maplibregl.LngLatBounds(pts[0], pts[0]);
     for (const x of pts) b.extend(x as LngLatLike);
-    const from = geo.arrived ? geo.jPos : geo.train;
-    const to = geo.arrived ? geo.dest : geo.jPos;
-    const brg = !reduce && from && to ? bearing(from, to) : 0;
-    const cam = m.cameraForBounds(b, { padding: { top: 90, bottom: 70, left: 80, right: 80 }, bearing: brg, maxZoom: 8.5 });
+    const W = el.current?.clientWidth ?? 1000;
+    const c = card.current;
+    // Wide: the card sits bottom-left, so keep the route to its right. Narrow: it spans the bottom.
+    const wide = W >= 700 && c != null;
+    const padding = {
+      top: 60,
+      right: wide ? 250 : 190, // labels (up to ~230 px) hang to the right of their markers
+      left: wide ? c.offsetLeft + c.offsetWidth + 40 : 24,
+      bottom: !wide && c ? c.offsetHeight + 36 : 50,
+    };
+    const cam = m.cameraForBounds(b, { padding, maxZoom: 8.5 });
     if (!cam) return;
-    m.easeTo({ ...cam, pitch: reduce ? 0 : 52, duration: reduce ? 0 : 1600 });
+    m.easeTo({ ...cam, duration: reduce ? 0 : 900 });
   }, [ready, geo, fog, p, tl, A, B, J, destName, reduce]);
 
   const worst = fog?.aheadA.worst;
@@ -212,7 +212,7 @@ export default function FogMap({ tl, fog, p, junction, A, B, J, destName }: Prop
   return (
     <section className="fogmap" aria-label={`Map of the ${A}'s route to ${J}, with fog reported by airports along the way`}>
       <div ref={el} className="fogmap-canvas" />
-      <div className="fogmap-card">
+      <div ref={card} className="fogmap-card">
         <h2 className="h2-map">Fog on the way</h2>
         {fog ? (
           worst && worst.visM < 2500 ? (
