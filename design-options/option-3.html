@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog Mode — Option 3: Fog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+  :root {
+    --fog: #e4e7e3;
+    --fog-2: #d6dad5;
+    --fog-3: #c3c9c3;
+    --ink: #1c211e;
+    --ink-2: #57605a;
+    --lamp: #d9661a;
+    --lamp-soft: #f0b68a;
+    --serif: "Instrument Serif", serif;
+    --sans: "Geist", sans-serif;
+    --mono: "Geist Mono", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--fog); color: var(--ink); font: 400 15px/1.55 var(--sans); }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px 72px; }
+
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; font-size: 14px; gap: 12px; flex-wrap: wrap; }
+  .brand { font: 400 26px/1 var(--serif); }
+  .brand span { color: var(--lamp); font-style: italic; }
+  .status { display: inline-flex; gap: 8px; align-items: center; color: var(--ink-2); font: 400 13px var(--mono); }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--lamp); }
+
+  .trip { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--ink-2); margin-top: 28px; }
+  .trip .pill { border: 1px solid var(--fog-3); padding: 5px 10px; border-radius: 999px; background: var(--fog); }
+  .trip .pill.j { border-color: var(--ink); color: var(--ink); }
+
+  .hero { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; margin-top: 18px; align-items: end; }
+  h1 { grid-column: 1 / span 8; font: 400 clamp(46px, 6.6vw, 92px)/0.98 var(--serif); letter-spacing: -0.015em; }
+  h1 em { color: var(--lamp); }
+  .chance { grid-column: 9 / span 4; justify-self: end; text-align: right; padding-bottom: 10px; }
+  .chance .n { font: 400 clamp(96px, 12vw, 168px)/0.8 var(--serif); }
+  .chance .l { font: 400 13px var(--mono); color: var(--ink-2); margin-top: 8px; }
+
+  /* time strip */
+  .strip { margin: 48px -32px 0; padding: 28px 32px 22px; background: var(--fog-2); border-top: 1px solid var(--fog-3); border-bottom: 1px solid var(--fog-3); }
+  .strip-head { display: flex; justify-content: space-between; font: 400 13px var(--mono); color: var(--ink-2); margin-bottom: 8px; flex-wrap: wrap; gap: 8px; }
+  .track { position: relative; height: 150px; }
+  .rail { position: absolute; left: 0; right: 0; top: 86px; height: 1px; background: var(--ink); }
+  .hour { position: absolute; top: 96px; font: 400 12px var(--mono); color: var(--ink-2); transform: translateX(-50%); }
+  .hour::before { content: ""; position: absolute; left: 50%; top: -10px; height: 6px; width: 1px; background: var(--ink); }
+  .fogband { position: absolute; top: 62px; height: 48px; background: var(--lamp-soft); opacity: .75; filter: blur(9px); border-radius: 30px; }
+  .gap { position: absolute; top: 80px; height: 13px; border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+  .gap::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; border-top: 1px dashed var(--ink); }
+  .gap span { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font: 500 12px var(--mono); white-space: nowrap; background: var(--fog-2); padding: 0 6px; }
+  .pin { position: absolute; transform: translateX(-50%); text-align: center; font: 400 12px/1.3 var(--mono); white-space: nowrap; }
+  .pin b { display: block; font: 500 14px var(--sans); }
+  .pin .stem { width: 1px; margin: 6px auto 0; background: var(--ink); }
+  .pin.a b { color: var(--lamp); }
+  .pin.a .stem { background: var(--lamp); width: 2px; }
+  .pin.ntes { color: var(--ink-2); }
+  .pin.ntes .stem { border-left: 1px dashed var(--ink-2); background: none; }
+  .strip-foot { font: 400 13px var(--sans); color: var(--ink-2); margin-top: 6px; }
+
+  .lower { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; margin-top: 48px; }
+  h2 { font: 400 30px/1.1 var(--serif); margin-bottom: 16px; }
+  h2 em { color: var(--ink-2); }
+
+  .ledger { font-family: var(--mono); font-size: 14px; }
+  .ledger .row { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--fog-3); }
+  .ledger .row span:first-child { font-family: var(--sans); font-size: 15px; }
+  .ledger .row small { display: block; color: var(--ink-2); font-size: 12.5px; }
+  .ledger .total { border-bottom: none; border-top: 2px solid var(--ink); font-weight: 500; }
+  .ledger .total span:last-child { color: var(--lamp); }
+  .ledger .muted { color: var(--ink-2); }
+
+  .alts { list-style: none; padding: 0; }
+  .alts li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; padding: 14px 0; border-bottom: 1px solid var(--fog-3); }
+  .alts li:first-child { border-top: 1px solid var(--ink); }
+  .alts .nm { font: 500 16px var(--sans); }
+  .alts .no { font: 400 13px var(--mono); color: var(--ink-2); margin-right: 8px; }
+  .alts .when { font: 500 16px var(--mono); text-align: right; }
+  .alts .meta { font: 400 13px var(--sans); color: var(--ink-2); grid-column: 1 / -1; }
+  .alts li:first-child .nm::before { content: "Earliest to Bhopal · "; color: var(--lamp); font-weight: 500; }
+
+  .actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+  button { font: 500 14px var(--sans); border-radius: 999px; padding: 11px 18px; min-height: 44px; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  button.primary { background: var(--ink); color: var(--fog); }
+  button:hover { background: var(--fog-2); }
+  button.primary:hover { background: #333a35; }
+  button:focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+
+  @media (max-width: 880px) {
+    .wrap { padding: 0 18px 56px; }
+    .hero { grid-template-columns: 1fr; }
+    h1, .chance { grid-column: 1; }
+    .chance { justify-self: start; text-align: left; display: flex; align-items: baseline; gap: 14px; }
+    .strip { margin: 36px -18px 0; padding: 22px 18px; overflow-x: auto; }
+    .track { min-width: 640px; }
+    .lower { grid-template-columns: 1fr; gap: 40px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse { animation: p 2.4s ease-out infinite; }
+    @keyframes p { 0% { box-shadow: 0 0 0 0 rgba(217,102,26,.45); } 100% { box-shadow: 0 0 0 10px rgba(217,102,26,0); } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand">Fog <span>Mode</span></div>
+    <div class="status"><span class="pulse"></span>Watching · checked 22:38 · next 22:48</div>
+  </nav>
+
+  <div class="trip" aria-label="Your trip">
+    <span class="pill">12302 Howrah Rajdhani</span><i class="ph ph-arrow-right"></i>
+    <span class="pill j">Change at Kanpur Central</span><i class="ph ph-arrow-right"></i>
+    <span class="pill">12533 Pushpak Express</span><i class="ph ph-arrow-right"></i>
+    <span class="pill">Bhopal</span>
+  </div>
+
+  <section class="hero">
+    <h1>The Rajdhani won't reach Kanpur in time. <em>You'll miss the Pushpak.</em></h1>
+    <div class="chance"><div class="n">99%</div><div class="l">chance of missing it</div></div>
+  </section>
+
+  <section class="strip" aria-label="Times at Kanpur Central tonight">
+    <div class="strip-head"><span>Kanpur Central, tonight</span><span>Orange haze = where the Rajdhani will likely arrive</span></div>
+    <div class="track">
+      <!-- 22:30 → 02:30 = 240 min -->
+      <div class="fogband" style="left:61.7%; width:22.5%"></div>
+      <div class="rail"></div>
+      <div class="hour" style="left:0%">22:30</div>
+      <div class="hour" style="left:25%">23:30</div>
+      <div class="hour" style="left:50%">00:30</div>
+      <div class="hour" style="left:75%">01:30</div>
+      <div class="hour" style="left:100%">02:30</div>
+      <div class="pin" style="left:23.75%; top:4px"><b>Pushpak leaves</b>23:27 · Pf 5<div class="stem" style="height:42px"></div></div>
+      <div class="pin a" style="left:73.3%; top:4px"><b>Rajdhani arrives</b>~01:26 · Pf 6<div class="stem" style="height:42px"></div></div>
+      <div class="gap" style="left:23.75%; width:49.55%"><span>2 h 14 min too late</span></div>
+      <div class="pin ntes" style="left:60%; top:118px">NTES says 00:54</div>
+    </div>
+    <div class="strip-foot">Timetable said 21:30. The haze runs from 00:58 to 01:52.</div>
+  </section>
+
+  <section class="lower">
+    <div>
+      <h2>How we got <em>01:26</em></h2>
+      <div class="ledger">
+        <div class="row"><span>Late right now<small>164 km before Kanpur</small></span><span>221 min</span></div>
+        <div class="row"><span>Today's pace<small>It keeps losing time tonight</small></span><span class="muted">+7</span></div>
+        <div class="row"><span>Last 3 runs<small>Lost time on this same stretch</small></span><span class="muted">+21</span></div>
+        <div class="row"><span>We average those two</span><span>+14 min</span></div>
+        <div class="row total"><span>Late at Kanpur</span><span>235 min</span></div>
+      </div>
+      <p style="margin-top:14px;color:var(--ink-2);font-size:14px">NTES expects only 204 min, which assumes the train makes up time in fog. Its last 3 runs did not.</p>
+    </div>
+
+    <div>
+      <h2>Trains that still get you to Bhopal</h2>
+      <ul class="alts">
+        <li><span class="nm"><span class="no">20104</span>GKP LTT SF Express</span><span class="when">06:20 → 14:35</span><span class="meta">Leaves Kanpur Friday morning · about 5 h after you arrive</span></li>
+        <li><span class="nm"><span class="no">12944</span>CNB BL Express</span><span class="when">08:00 → 15:55</span><span class="meta">Starts at Kanpur</span></li>
+        <li><span class="nm"><span class="no">12511</span>Raptisagar Express</span><span class="when">13:17 → 20:55</span><span class="meta">Friday afternoon</span></li>
+      </ul>
+      <div class="actions">
+        <button class="primary"><i class="ph ph-envelope-simple"></i>Email me if this changes</button>
+        <button><i class="ph ph-x"></i>Stop watching</button>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

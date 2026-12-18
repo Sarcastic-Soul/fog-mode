@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fog Mode — Option 1: Timetable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+  :root {
+    --paper: #f3eee2;
+    --paper-2: #ebe4d3;
+    --ink: #1f1c17;
+    --ink-2: #5a5348;
+    --rule: #cfc5b0;
+    --red: #b8321f;
+    --serif: "Newsreader", Georgia, serif;
+    --sans: "IBM Plex Sans", sans-serif;
+    --mono: "IBM Plex Mono", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 400 15px/1.5 var(--sans); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px 64px; }
+
+  header.mast { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 3px double var(--ink); padding: 22px 0 12px; gap: 16px; flex-wrap: wrap; }
+  .brand { font: 600 28px/1 var(--serif); letter-spacing: -0.01em; }
+  .brand em { font-weight: 400; }
+  .mast-meta { font: 500 12px/1.4 var(--mono); color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.06em; display: flex; gap: 18px; flex-wrap: wrap; }
+  .live-dot { display: inline-block; width: 7px; height: 7px; background: var(--red); border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+
+  .route { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: end; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 13px; }
+  .route b { display: block; font: 600 20px/1.1 var(--serif); }
+  .route .arrow { color: var(--ink-2); padding-bottom: 4px; }
+  .route .mid b { color: var(--red); }
+
+  .main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; padding-top: 36px; }
+
+  .verdict-kicker { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
+  h1 { font: 400 clamp(40px, 5.4vw, 68px)/1.02 var(--serif); letter-spacing: -0.02em; margin: 10px 0 22px; }
+  h1 i { color: var(--red); }
+  .big { display: flex; gap: 36px; align-items: flex-end; border-top: 1px solid var(--ink); padding-top: 16px; flex-wrap: wrap; }
+  .big .n { font: 400 88px/0.9 var(--serif); letter-spacing: -0.03em; }
+  .big .n small { font-size: 40px; }
+  .big .l { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); max-width: 15ch; }
+
+  table.times { width: 100%; border-collapse: collapse; margin-top: 30px; font-size: 14px; }
+  .times th { text-align: left; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-2); border-bottom: 1px solid var(--ink); padding: 6px 0; }
+  .times td { padding: 10px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+  .times td.t { font: 500 17px var(--mono); text-align: right; white-space: nowrap; }
+  .times tr.ours td { font-weight: 600; }
+  .times tr.ours td.t { color: var(--red); }
+  .times .note { color: var(--ink-2); font-size: 12.5px; display: block; }
+
+  .why { margin-top: 30px; }
+  h2 { font: 600 13px var(--mono); text-transform: uppercase; letter-spacing: 0.08em; border-bottom: 1px solid var(--ink); padding-bottom: 6px; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  ol.reasons { list-style: none; padding: 0; counter-reset: r; }
+  ol.reasons li { counter-increment: r; display: grid; grid-template-columns: 30px 1fr; padding: 9px 0; border-bottom: 1px dotted var(--rule); font-size: 14.5px; }
+  ol.reasons li::before { content: counter(r, decimal-leading-zero); font: 500 12px/1.9 var(--mono); color: var(--ink-2); }
+
+  .sum { display: flex; gap: 0; margin-top: 14px; font: 500 12.5px var(--mono); flex-wrap: wrap; }
+  .sum span { padding: 6px 10px; border: 1px solid var(--ink); margin: 0 -1px -1px 0; }
+  .sum span.eq { background: var(--ink); color: var(--paper); }
+
+  aside .stamp { border: 1.5px solid var(--red); color: var(--red); padding: 14px 16px; font-size: 14px; display: flex; gap: 12px; align-items: flex-start; transform: rotate(-0.6deg); margin-bottom: 30px; background: var(--paper); }
+  aside .stamp i { font-size: 22px; }
+  table.alts { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .alts th { text-align: left; font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-2); padding: 6px 8px 6px 0; border-bottom: 1px solid var(--ink); }
+  .alts td { padding: 11px 8px 11px 0; border-bottom: 1px solid var(--rule); }
+  .alts td.no { font: 500 13px var(--mono); color: var(--ink-2); }
+  .alts td.tm { font: 500 15px var(--mono); white-space: nowrap; }
+  .alts tr:first-child td { background: var(--paper-2); }
+  .alts tr:first-child td:first-child { box-shadow: inset 3px 0 0 var(--red); padding-left: 10px; }
+  .alts .nm { font-weight: 500; }
+  .plus { font-size: 10px; vertical-align: super; color: var(--ink-2); }
+
+  .actions { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+  button { font: 500 14px var(--sans); border: 1px solid var(--ink); background: transparent; color: var(--ink); padding: 11px 16px; min-height: 44px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; }
+  button.primary { background: var(--ink); color: var(--paper); }
+  button:hover { background: var(--paper-2); }
+  button.primary:hover { background: #3a352c; }
+  button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+  footer { margin-top: 48px; padding-top: 12px; border-top: 1px solid var(--ink); font: 400 12px var(--mono); color: var(--ink-2); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+  @media (max-width: 860px) {
+    .wrap { padding: 0 18px 48px; }
+    .main { grid-template-columns: 1fr; gap: 36px; padding-top: 24px; }
+    .route { grid-template-columns: 1fr; gap: 4px; }
+    .route .arrow { display: none; }
+    .big .n { font-size: 68px; }
+    .alts th:nth-child(4), .alts td:nth-child(4) { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <div class="brand">Fog <em>Mode</em></div>
+    <div class="mast-meta">
+      <span><span class="live-dot"></span>Watching live</span>
+      <span>Thu 17 Dec · 22:40 IST</span>
+      <span>Checked 2 min ago</span>
+    </div>
+  </header>
+
+  <section class="route" aria-label="Your trip">
+    <div>New Delhi<b>12302 Howrah Rajdhani</b></div>
+    <div class="arrow"><i class="ph ph-arrow-right"></i></div>
+    <div class="mid">Change at<b>Kanpur Central</b></div>
+    <div class="arrow"><i class="ph ph-arrow-right"></i></div>
+    <div>To Bhopal<b>12533 Pushpak Express</b></div>
+  </section>
+
+  <div class="main">
+    <section>
+      <div class="verdict-kicker">High risk</div>
+      <h1>You will almost certainly <i>miss the Pushpak</i> at Kanpur.</h1>
+      <div class="big">
+        <div><div class="n">99<small>%</small></div><div class="l">Chance of missing it</div></div>
+        <div><div class="n">2h&thinsp;14<small>m</small></div><div class="l">Short, after 15 min to change</div></div>
+      </div>
+
+      <table class="times" aria-label="Arrival and departure times at Kanpur">
+        <thead><tr><th>At Kanpur Central</th><th style="text-align:right">Time</th></tr></thead>
+        <tbody>
+          <tr><td>Rajdhani, timetable<span class="note">Platform 6</span></td><td class="t">21:30</td></tr>
+          <tr><td>Rajdhani, NTES estimate<span class="note">Assumes it makes up time</span></td><td class="t">00:54</td></tr>
+          <tr class="ours"><td>Rajdhani, Fog Mode estimate<span class="note">Likely between 00:58 and 01:52</span></td><td class="t">01:26</td></tr>
+          <tr><td>Pushpak leaves<span class="note">Platform 5 · running 17 min late</span></td><td class="t">23:27</td></tr>
+        </tbody>
+      </table>
+
+      <div class="why">
+        <h2><span>Why we think so</span><span>5 notes</span></h2>
+        <ol class="reasons">
+          <li>The Rajdhani is running 221 min late, 164 km before Kanpur.</li>
+          <li>Today it has been losing time. At this pace it loses about 7 more minutes.</li>
+          <li>On its last 3 runs it lost 21 min on this stretch on average.</li>
+          <li>NTES expects only 204 min late at Kanpur. That assumes it catches up.</li>
+          <li>You would be about 2 h 14 min short, counting 15 min to change platforms.</li>
+        </ol>
+        <div class="sum" aria-label="How the estimate adds up">
+          <span>221 late now</span><span>+ 14 more (average of 7 today, 21 past runs)</span><span class="eq">= 235 min late at Kanpur</span>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="stamp"><i class="ph ph-envelope-simple"></i><div><b>Email sent at 22:38.</b> We'll write again if this changes, or when the Rajdhani reaches Unnao.</div></div>
+      <h2><span>Trains you can still take to Bhopal</span><span>from Kanpur</span></h2>
+      <table class="alts">
+        <thead><tr><th>Train</th><th>Leaves</th><th>Bhopal</th><th>Wait</th></tr></thead>
+        <tbody>
+          <tr><td><span class="no">20104</span><br><span class="nm">GKP LTT SF Express</span></td><td class="tm">06:20</td><td class="tm">14:35</td><td class="tm">4h 54m</td></tr>
+          <tr><td><span class="no">12944</span><br><span class="nm">CNB BL Express</span></td><td class="tm">08:00</td><td class="tm">15:55</td><td class="tm">6h 34m</td></tr>
+          <tr><td><span class="no">12511</span><br><span class="nm">Raptisagar Express</span></td><td class="tm">13:17</td><td class="tm">20:55</td><td class="tm">11h 51m</td></tr>
+          <tr><td><span class="no">15065</span><br><span class="nm">GKP PNVL Express</span></td><td class="tm">16:00</td><td class="tm">00:35<span class="plus">+1</span></td><td class="tm">14h 34m</td></tr>
+        </tbody>
+      </table>
+      <div class="actions">
+        <button class="primary"><i class="ph ph-bell-simple"></i>Change alerts</button>
+        <button><i class="ph ph-x"></i>Stop watching</button>
+      </div>
+    </aside>
+  </div>
+
+  <footer><span>Data: NTES, Indian Railways. Estimates, not promises.</span><span>Next check 22:50</span></footer>
+</div>
+</body>
+</html>
