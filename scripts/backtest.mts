@@ -411,7 +411,7 @@ ${examples.map((e) => `- **${e.trainName} ${e.train}** (${e.startDate}) into ${e
 
 ## Caveats
 
-- **Very little data.** About two days of recordings, ${json.trains} trains, mostly long-distance
+- **Very little data.** Only the recording window above (one night so far), ${json.trains} trains, mostly long-distance
   trains into New Delhi. This is a sanity check, not a proof.
 - **Points are not independent.** Neighbouring snapshots of the same run share almost the same
   mistake, so the effective sample size is closer to the number of runs than to the number of points.

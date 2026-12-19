@@ -122,4 +122,4 @@ All the code was written from Dec 17, 2026 onwards (see the git history). Before
 - Fonts: Instrument Serif, Geist and Geist Mono (Google Fonts, OFL). Icons: Phosphor.
 - Estimates, not promises. Always check the station announcements.
 
-More notes: [PLAN.md](PLAN.md). Event rules: [docs/hackathon](docs/hackathon).
+More notes: [PLAN.md](PLAN.md) (the day-1 plan). Event rules: [docs/hackathon](docs/hackathon). License: MIT ([LICENSE](LICENSE)); third-party notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

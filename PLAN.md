@@ -1,5 +1,9 @@
 # Fog Mode: build plan
 
+> Written on day 1 (17 Dec 2026), before the build. Kept as the original plan; some details
+> changed while building (for example, change times are now 5 min on the same platform and
+> 15 min otherwise). [README.md](README.md) describes what was actually built.
+
 Hackathon: WinterHacks (Dec 17–20, 2026). Idea: "Fog Mode" from the event's six ideas.
 Goal: top 8 (out of ~1000).
 

@@ -1,6 +1,6 @@
 // Client for NTES (National Train Enquiry System), the official Indian Railways
 // running-status service, via the backend used by the NTES Android app.
-// Crypto ported from github.com/x64vbhv/ntes-client (MIT): AES-128-CBC + MD5 signature.
+// Crypto ported from github.com/x64vbhv/ntes-client (MIT, notice in THIRD_PARTY_NOTICES.md): AES-128-CBC + MD5 signature.
 // Zero dependencies: only Node's built-in crypto and https.
 import crypto from "node:crypto";
 import https from "node:https";
